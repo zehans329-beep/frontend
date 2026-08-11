@@ -536,8 +536,8 @@ export default function Billing() {
 
 
     // =====================================================
-    // CHANGE CART QUANTITY
-    // =====================================================
+// CHANGE CART QUANTITY
+// =====================================================
 
     const changeQuantity = (
         id,
@@ -550,23 +550,23 @@ export default function Billing() {
                     item._id === id
             );
 
-
         if (!product) {
             return;
         }
 
 
-        // Remove item
+        // =================================================
+        // ALLOW ZERO
+        // =================================================
 
-        if (quantity <= 0) {
-
-            removeProduct(id);
-
+        if (quantity < 0) {
             return;
         }
 
 
-        // Check stock
+        // =================================================
+        // CHECK STOCK
+        // =================================================
 
         if (
             quantity >
@@ -580,6 +580,10 @@ export default function Billing() {
             return;
         }
 
+
+        // =================================================
+        // UPDATE CART
+        // =================================================
 
         setCart(
             (currentCart) =>
@@ -596,7 +600,6 @@ export default function Billing() {
                 )
         );
     };
-
 
     // =====================================================
     // CHANGE ITEM DISCOUNT
