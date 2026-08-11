@@ -1328,9 +1328,11 @@ export default function Billing() {
                                         ) || 0;
 
                                     const quantity =
-                                        Number(
-                                            item.cartQuantity
-                                        ) || 1;
+                                        item.cartQuantity === "" ||
+                                        item.cartQuantity === null ||
+                                        item.cartQuantity === undefined
+                                            ? 0
+                                            : Number(item.cartQuantity);
 
                                     const discount =
                                         Number(
@@ -1434,26 +1436,64 @@ export default function Billing() {
 
                                                     <input
                                                         type="number"
-                                                        min="1"
-                                                        max={
-                                                            item.quantity
-                                                        }
-                                                        value={
-                                                            quantity
-                                                        }
-                                                        onChange={(
-                                                            e
-                                                        ) =>
-                                                            changeQuantity(
-                                                                item._id,
-                                                                Number(
-                                                                    e.target.value
+                                                        min="0"
+                                                        max={item.quantity}
+                                                        value={item.cartQuantity ?? ""}
+                                                        onChange={(e) => {
+                                                            const value = e.target.value;
+
+                                                            // Allow the input to be temporarily empty
+                                                            if (value === "") {
+                                                                setCart((currentCart) =>
+                                                                    currentCart.map((cartItem) =>
+                                                                        cartItem._id === item._id
+                                                                            ? {
+                                                                                ...cartItem,
+                                                                                cartQuantity: "",
+                                                                            }
+                                                                            : cartItem
+                                                                    )
+                                                                );
+
+                                                                return;
+                                                            }
+
+                                                            const quantity = Number(value);
+
+                                                            if (quantity < 0) {
+                                                                return;
+                                                            }
+
+                                                            if (quantity > Number(item.quantity)) {
+                                                                alert(
+                                                                    `Only ${item.quantity} units available`
+                                                                );
+                                                                return;
+                                                            }
+
+                                                            setCart((currentCart) =>
+                                                                currentCart.map((cartItem) =>
+                                                                    cartItem._id === item._id
+                                                                        ? {
+                                                                            ...cartItem,
+                                                                            cartQuantity: quantity,
+                                                                        }
+                                                                        : cartItem
                                                                 )
-                                                            )
-                                                        }
+                                                            );
+                                                        }}
+                                                        onBlur={() => {
+                                                            // If left empty, restore quantity to 1
+                                                            if (
+                                                                item.cartQuantity === "" ||
+                                                                item.cartQuantity === null ||
+                                                                item.cartQuantity === undefined
+                                                            ) {
+                                                                changeQuantity(item._id, 1);
+                                                            }
+                                                        }}
                                                         className="w-full border rounded-lg p-2 mt-1"
                                                     />
-
                                                 </div>
 
 
