@@ -5,800 +5,398 @@ import {
     Trash2,
     Search,
     X,
+    Truck,
 } from "lucide-react";
 
 import api from "../api/axios";
 
 export default function Suppliers() {
+    // =====================================================
+    // STATE MANAGEMENT (Unchanged)
+    // =====================================================
+    const [suppliers, setSuppliers] = useState([]);
+    const [search, setSearch] = useState("");
+    const [showModal, setShowModal] = useState(false);
+    const [editingId, setEditingId] = useState(null);
+    const [loading, setLoading] = useState(false);
+
+    const [form, setForm] = useState({
+        name: "",
+        address: "",
+        contactNumber: "",
+        description: "",
+    });
 
     // =====================================================
-    // SUPPLIERS
+    // LOAD SUPPLIERS (Unchanged)
     // =====================================================
-
-    const [suppliers, setSuppliers] =
-        useState([]);
-
-
-    // =====================================================
-    // SEARCH
-    // =====================================================
-
-    const [search, setSearch] =
-        useState("");
-
-
-    // =====================================================
-    // MODAL
-    // =====================================================
-
-    const [showModal, setShowModal] =
-        useState(false);
-
-
-    // =====================================================
-    // EDITING
-    // =====================================================
-
-    const [editingId, setEditingId] =
-        useState(null);
-
-
-    // =====================================================
-    // LOADING
-    // =====================================================
-
-    const [loading, setLoading] =
-        useState(false);
-
-
-    // =====================================================
-    // FORM
-    // =====================================================
-
-    const [form, setForm] =
-        useState({
-            name: "",
-            address: "",
-            contactNumber: "",
-            description: "",
-        });
-
-
-    // =====================================================
-    // LOAD SUPPLIERS
-    // =====================================================
-
     useEffect(() => {
-
         loadSuppliers();
-
     }, []);
 
-
     const loadSuppliers = async () => {
-
         try {
-
             setLoading(true);
-
-            const response =
-                await api.get(
-                    "/suppliers"
-                );
-
-            setSuppliers(
-                Array.isArray(
-                    response.data
-                )
-                    ? response.data
-                    : []
-            );
-
+            const response = await api.get("/suppliers");
+            setSuppliers(Array.isArray(response.data) ? response.data : []);
         } catch (error) {
-
-            console.error(
-                "Load suppliers error:",
-                error
-            );
-
-            alert(
-                error.response?.data
-                    ?.message ||
-                "Failed to load suppliers"
-            );
-
+            console.error("Load suppliers error:", error);
+            alert(error.response?.data?.message || "Failed to load suppliers");
         } finally {
-
             setLoading(false);
         }
     };
 
-
     // =====================================================
-    // FORM CHANGE
+    // FORM CHANGE (Unchanged)
     // =====================================================
-
     const handleChange = (e) => {
-
-        const {
-            name,
-            value,
-        } = e.target;
-
-        setForm(
-            (current) => ({
-                ...current,
-                [name]: value,
-            })
-        );
+        const { name, value } = e.target;
+        setForm((current) => ({
+            ...current,
+            [name]: value,
+        }));
     };
 
-
     // =====================================================
-    // OPEN ADD
+    // MODAL CONTROLS (Unchanged)
     // =====================================================
-
     const openAddModal = () => {
-
         setEditingId(null);
-
         setForm({
             name: "",
             address: "",
             contactNumber: "",
             description: "",
         });
-
         setShowModal(true);
     };
-
-
-    // =====================================================
-    // OPEN EDIT
-    // =====================================================
 
     const openEditModal = (supplier) => {
-
-        setEditingId(
-            supplier._id
-        );
-
+        setEditingId(supplier._id);
         setForm({
-
-            name:
-                supplier.name || "",
-
-            address:
-                supplier.address || "",
-
-            contactNumber:
-                supplier.contactNumber || "",
-
-            description:
-                supplier.description || "",
+            name: supplier.name || "",
+            address: supplier.address || "",
+            contactNumber: supplier.contactNumber || "",
+            description: supplier.description || "",
         });
-
         setShowModal(true);
     };
 
-
-    // =====================================================
-    // CLOSE MODAL
-    // =====================================================
-
     const closeModal = () => {
-
         setShowModal(false);
-
         setEditingId(null);
     };
 
-
     // =====================================================
-    // SAVE
+    // SAVE & DELETE (Unchanged)
     // =====================================================
-
     const saveSupplier = async (e) => {
-
         e.preventDefault();
 
-
         if (!form.name.trim()) {
-
-            alert(
-                "Supplier name is required"
-            );
-
+            alert("Supplier name is required");
             return;
         }
 
-
         try {
-
             setLoading(true);
-
 
             if (editingId) {
-
-                await api.put(
-                    `/suppliers/${editingId}`,
-                    form
-                );
-
-                alert(
-                    "Supplier updated successfully"
-                );
-
+                await api.put(`/suppliers/${editingId}`, form);
+                alert("Supplier updated successfully");
             } else {
-
-                await api.post(
-                    "/suppliers",
-                    form
-                );
-
-                alert(
-                    "Supplier added successfully"
-                );
+                await api.post("/suppliers", form);
+                alert("Supplier added successfully");
             }
-
 
             closeModal();
-
             await loadSuppliers();
-
         } catch (error) {
-
-            console.error(
-                "Save supplier error:",
-                error
-            );
-
-            alert(
-                error.response?.data
-                    ?.message ||
-                "Failed to save supplier"
-            );
-
+            console.error("Save supplier error:", error);
+            alert(error.response?.data?.message || "Failed to save supplier");
         } finally {
-
             setLoading(false);
         }
     };
 
-
-    // =====================================================
-    // DELETE
-    // =====================================================
-
-    const deleteSupplier = async (
-        supplier
-    ) => {
-
-        const confirmed =
-            window.confirm(
-                `Are you sure you want to delete "${supplier.name}"?`
-            );
-
-
-        if (!confirmed) {
-            return;
-        }
-
+    const deleteSupplier = async (supplier) => {
+        const confirmed = window.confirm(`Are you sure you want to delete "${supplier.name}"?`);
+        if (!confirmed) return;
 
         try {
-
             setLoading(true);
-
-
-            await api.delete(
-                `/suppliers/${supplier._id}`
-            );
-
-
+            await api.delete(`/suppliers/${supplier._id}`);
             await loadSuppliers();
-
         } catch (error) {
-
-            console.error(
-                "Delete supplier error:",
-                error
-            );
-
-            alert(
-                error.response?.data
-                    ?.message ||
-                "Failed to delete supplier"
-            );
-
+            console.error("Delete supplier error:", error);
+            alert(error.response?.data?.message || "Failed to delete supplier");
         } finally {
-
             setLoading(false);
         }
     };
 
-
     // =====================================================
-    // FILTER
+    // FILTER (Unchanged)
     // =====================================================
+    const filteredSuppliers = suppliers.filter((supplier) => {
+        const searchText = search.toLowerCase().trim();
+        if (!searchText) return true;
 
-    const filteredSuppliers =
-        suppliers.filter(
-            (supplier) => {
-
-                const searchText =
-                    search
-                        .toLowerCase()
-                        .trim();
-
-
-                if (!searchText) {
-                    return true;
-                }
-
-
-                return (
-
-                    supplier.name
-                        ?.toLowerCase()
-                        .includes(
-                            searchText
-                        ) ||
-
-                    supplier.address
-                        ?.toLowerCase()
-                        .includes(
-                            searchText
-                        ) ||
-
-                    supplier.contactNumber
-                        ?.toLowerCase()
-                        .includes(
-                            searchText
-                        )
-                );
-            }
+        return (
+            supplier.name?.toLowerCase().includes(searchText) ||
+            supplier.address?.toLowerCase().includes(searchText) ||
+            supplier.contactNumber?.toLowerCase().includes(searchText)
         );
-
+    });
 
     // =====================================================
-    // PAGE
+    // PREMIUM UI RENDER
     // =====================================================
-
     return (
-
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-[1200px] mx-auto p-6 lg:p-8 font-sans text-slate-800 min-h-screen">
 
             {/* =================================================
                 HEADER
             ================================================= */}
-
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
                 <div>
-
-                    <h2 className="text-2xl font-bold">
-                        Suppliers
+                    <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+                        Suppliers Directory
                     </h2>
-
-                    <p className="text-gray-500">
-                        Manage your suppliers
+                    <p className="text-sm text-slate-500 mt-1 font-medium">
+                        Manage vendor relationships and contact details
                     </p>
-
                 </div>
-
 
                 <button
                     type="button"
-                    onClick={
-                        openAddModal
-                    }
-                    className="flex items-center justify-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800"
+                    onClick={openAddModal}
+                    className="inline-flex items-center justify-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm hover:bg-slate-800 focus:ring-4 focus:ring-slate-900/20 transition-all active:scale-[0.98]"
                 >
-
-                    <Plus
-                        size={18}
-                    />
-
-                    Add Supplier
-
+                    <Plus size={18} strokeWidth={2.5} />
+                    Register Supplier
                 </button>
-
             </div>
 
-
             {/* =================================================
-                SEARCH
+                SEARCH BAR
             ================================================= */}
-
-            <div className="bg-white border rounded-xl p-4 mb-6">
-
-                <div className="relative">
-
-                    <Search
-                        size={18}
-                        className="absolute left-3 top-3 text-gray-400"
-                    />
-
+            <div className="bg-white border border-slate-200 rounded-2xl p-2.5 mb-8 shadow-sm">
+                <div className="relative w-full">
+                    <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                         type="text"
                         value={search}
-                        onChange={(e) =>
-                            setSearch(
-                                e.target.value
-                            )
-                        }
-                        placeholder="Search suppliers..."
-                        className="w-full border rounded-lg py-2 pl-10 pr-3"
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search by supplier name, address, or contact number..."
+                        className="w-full bg-slate-50 hover:bg-slate-100 focus:bg-white border-transparent rounded-xl pl-11 pr-4 py-3 text-sm font-medium text-slate-900 placeholder-slate-400 focus:border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none transition-all"
                     />
-
+                    {search && (
+                        <button
+                            type="button"
+                            onClick={() => setSearch("")}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 bg-white rounded-full p-1 shadow-sm border border-slate-200"
+                        >
+                            <X size={14} />
+                        </button>
+                    )}
                 </div>
-
             </div>
-
 
             {/* =================================================
-                TABLE
+                SUPPLIERS DATA TABLE
             ================================================= */}
-
-            <div className="bg-white border rounded-xl overflow-hidden">
-
+            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
                 <div className="overflow-x-auto">
-
-                    <table className="w-full text-sm">
-
-                        <thead className="bg-gray-50">
-
+                    <table className="w-full text-left border-collapse">
+                        <thead className="bg-slate-50 border-b border-slate-200">
                         <tr>
-
-                            <th className="text-left p-4">
-                                Supplier Name
-                            </th>
-
-                            <th className="text-left p-4">
-                                Address
-                            </th>
-
-                            <th className="text-left p-4">
-                                Contact Number
-                            </th>
-
-                            <th className="text-left p-4">
-                                Description
-                            </th>
-
-                            <th className="text-right p-4">
-                                Actions
-                            </th>
-
+                            <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500 w-1/4">Supplier Name</th>
+                            <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">Contact Number</th>
+                            <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">Address</th>
+                            <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500">Description</th>
+                            <th className="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-500 text-right">Actions</th>
                         </tr>
-
                         </thead>
 
+                        <tbody className="divide-y divide-slate-100">
+                        {filteredSuppliers.map((supplier) => (
+                            <tr key={supplier._id} className="hover:bg-slate-50/50 transition-colors group">
+                                <td className="px-6 py-4">
+                                    <p className="font-bold text-slate-900">{supplier.name}</p>
+                                </td>
+                                <td className="px-6 py-4">
+                                        <span className="font-mono text-sm font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
+                                            {supplier.contactNumber || "N/A"}
+                                        </span>
+                                </td>
+                                <td className="px-6 py-4 text-sm font-medium text-slate-600">
+                                    {supplier.address || <span className="text-slate-400 italic">No address provided</span>}
+                                </td>
+                                <td className="px-6 py-4 text-sm font-medium text-slate-600">
+                                    <div className="line-clamp-2 max-w-[200px]">
+                                        {supplier.description || "-"}
+                                    </div>
+                                </td>
+                                <td className="px-6 py-4 text-right">
+                                    <div className="flex items-center justify-end gap-2 opacity-100 sm:opacity-40 sm:group-hover:opacity-100 transition-opacity">
+                                        <button
+                                            type="button"
+                                            onClick={() => openEditModal(supplier)}
+                                            className="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-all"
+                                            title="Edit Details"
+                                        >
+                                            <Pencil size={16} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => deleteSupplier(supplier)}
+                                            className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                                            title="Remove Supplier"
+                                        >
+                                            <Trash2 size={16} />
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
 
-                        <tbody>
-
-                        {filteredSuppliers.map(
-                            (supplier) => (
-
-                                <tr
-                                    key={
-                                        supplier._id
-                                    }
-                                    className="border-t"
-                                >
-
-                                    <td className="p-4 font-medium">
-
-                                        {
-                                            supplier.name
-                                        }
-
-                                    </td>
-
-
-                                    <td className="p-4">
-
-                                        {
-                                            supplier.address ||
-                                            "-"
-                                        }
-
-                                    </td>
-
-
-                                    <td className="p-4">
-
-                                        {
-                                            supplier.contactNumber ||
-                                            "-"
-                                        }
-
-                                    </td>
-
-
-                                    <td className="p-4 text-gray-600 max-w-xs">
-
-                                        <div className="truncate">
-
-                                            {
-                                                supplier.description ||
-                                                "-"
-                                            }
-
-                                        </div>
-
-                                    </td>
-
-
-                                    <td className="p-4">
-
-                                        <div className="flex justify-end gap-2">
-
+                        {/* --- EMPTY STATE --- */}
+                        {!loading && !filteredSuppliers.length && (
+                            <tr>
+                                <td colSpan="5" className="px-6 py-20 text-center bg-slate-50/50">
+                                    <div className="flex flex-col items-center justify-center">
+                                        <Truck size={48} strokeWidth={1} className="text-slate-300 mb-4" />
+                                        <p className="font-bold text-slate-700 text-lg">
+                                            {search ? "No matches found" : "Directory is empty"}
+                                        </p>
+                                        <p className="text-slate-500 text-sm mt-1 mb-4 max-w-sm mx-auto">
+                                            {search
+                                                ? `We couldn't find any suppliers matching "${search}"`
+                                                : "You haven't registered any suppliers yet. Add your first vendor to start managing relationships."}
+                                        </p>
+                                        {!search && (
                                             <button
                                                 type="button"
-                                                onClick={() =>
-                                                    openEditModal(
-                                                        supplier
-                                                    )
-                                                }
-                                                className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"
-                                                title="Edit"
+                                                onClick={openAddModal}
+                                                className="text-sm font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
                                             >
-
-                                                <Pencil
-                                                    size={
-                                                        17
-                                                    }
-                                                />
-
+                                                + Register New Supplier
                                             </button>
-
-
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    deleteSupplier(
-                                                        supplier
-                                                    )
-                                                }
-                                                className="p-2 rounded-lg hover:bg-red-50 text-red-600"
-                                                title="Delete"
-                                            >
-
-                                                <Trash2
-                                                    size={
-                                                        17
-                                                    }
-                                                />
-
-                                            </button>
-
-                                        </div>
-
-                                    </td>
-
-                                </tr>
-
-                            )
+                                        )}
+                                    </div>
+                                </td>
+                            </tr>
                         )}
-
-
-                        {!loading &&
-                            !filteredSuppliers.length && (
-
-                                <tr>
-
-                                    <td
-                                        colSpan="5"
-                                        className="text-center py-10 text-gray-400"
-                                    >
-
-                                        {search
-                                            ? "No suppliers found"
-                                            : "No suppliers added yet"}
-
-                                    </td>
-
-                                </tr>
-
-                            )}
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             </div>
-
 
             {/* =================================================
                 MODAL
             ================================================= */}
-
             {showModal && (
+                <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg border border-slate-200 overflow-hidden animate-in zoom-in-95 duration-200">
 
-                <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-
-                    <div className="bg-white rounded-xl w-full max-w-lg">
-
-                        {/* HEADER */}
-
-                        <div className="flex items-center justify-between p-5 border-b">
-
-                            <h3 className="text-lg font-semibold">
-
-                                {editingId
-                                    ? "Edit Supplier"
-                                    : "Add Supplier"}
-
+                        {/* MODAL HEADER */}
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/50">
+                            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                {editingId ? <Pencil size={18} className="text-indigo-500" /> : <Plus size={18} className="text-indigo-500" />}
+                                {editingId ? "Update Supplier Details" : "Register New Supplier"}
                             </h3>
-
-
                             <button
                                 type="button"
-                                onClick={
-                                    closeModal
-                                }
-                                className="text-gray-500 hover:text-black"
+                                onClick={closeModal}
+                                className="text-slate-400 hover:text-slate-700 hover:bg-slate-200 p-1.5 rounded-lg transition-colors"
                             >
-
-                                <X
-                                    size={20}
-                                />
-
+                                <X size={20} />
                             </button>
-
                         </div>
 
-
-                        {/* FORM */}
-
-                        <form
-                            onSubmit={
-                                saveSupplier
-                            }
-                            className="p-5 space-y-4"
-                        >
-
-                            {/* NAME */}
+                        {/* MODAL FORM */}
+                        <form onSubmit={saveSupplier} className="p-6 space-y-5">
 
                             <div>
-
-                                <label className="text-sm font-medium">
-                                    Supplier Name
+                                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 block">
+                                    Supplier Name *
                                 </label>
-
                                 <input
                                     type="text"
                                     name="name"
-                                    value={
-                                        form.name
-                                    }
-                                    onChange={
-                                        handleChange
-                                    }
-                                    placeholder="Supplier name"
-                                    className="w-full border rounded-lg p-2 mt-1"
+                                    value={form.name}
+                                    onChange={handleChange}
+                                    placeholder="Enter registered business name"
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
                                     required
                                 />
-
                             </div>
 
-
-                            {/* ADDRESS */}
-
                             <div>
-
-                                <label className="text-sm font-medium">
-                                    Address
-                                </label>
-
-                                <textarea
-                                    name="address"
-                                    value={
-                                        form.address
-                                    }
-                                    onChange={
-                                        handleChange
-                                    }
-                                    placeholder="Supplier address"
-                                    rows="2"
-                                    className="w-full border rounded-lg p-2 mt-1"
-                                />
-
-                            </div>
-
-
-                            {/* CONTACT */}
-
-                            <div>
-
-                                <label className="text-sm font-medium">
+                                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 block">
                                     Contact Number
                                 </label>
-
                                 <input
                                     type="tel"
                                     name="contactNumber"
-                                    value={
-                                        form.contactNumber
-                                    }
-                                    onChange={
-                                        handleChange
-                                    }
-                                    placeholder="0771234567"
-                                    className="w-full border rounded-lg p-2 mt-1"
+                                    value={form.contactNumber}
+                                    onChange={handleChange}
+                                    placeholder="e.g., 077 123 4567"
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all"
                                 />
-
                             </div>
-
-
-                            {/* DESCRIPTION */}
 
                             <div>
-
-                                <label className="text-sm font-medium">
-                                    Description
+                                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 block">
+                                    Physical Address
                                 </label>
-
                                 <textarea
-                                    name="description"
-                                    value={
-                                        form.description
-                                    }
-                                    onChange={
-                                        handleChange
-                                    }
-                                    placeholder="Supplier description"
-                                    rows="3"
-                                    className="w-full border rounded-lg p-2 mt-1"
+                                    name="address"
+                                    value={form.address}
+                                    onChange={handleChange}
+                                    placeholder="Full business address..."
+                                    rows="2"
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all resize-none"
                                 />
-
                             </div>
 
+                            <div>
+                                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 block">
+                                    Notes / Description
+                                </label>
+                                <textarea
+                                    name="description"
+                                    value={form.description}
+                                    onChange={handleChange}
+                                    placeholder="Any additional information about this supplier..."
+                                    rows="3"
+                                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition-all resize-none"
+                                />
+                            </div>
 
-                            {/* BUTTONS */}
-
-                            <div className="flex gap-3 pt-2">
-
+                            {/* MODAL ACTIONS */}
+                            <div className="flex gap-3 pt-4 border-t border-slate-100">
                                 <button
                                     type="button"
-                                    onClick={
-                                        closeModal
-                                    }
-                                    className="flex-1 border rounded-lg py-2"
+                                    onClick={closeModal}
+                                    className="flex-1 bg-white border border-slate-200 text-slate-700 rounded-xl py-3 text-sm font-bold hover:bg-slate-50 transition-colors"
                                 >
                                     Cancel
                                 </button>
-
-
                                 <button
                                     type="submit"
-                                    disabled={
-                                        loading
-                                    }
-                                    className="flex-1 bg-black text-white rounded-lg py-2 disabled:opacity-50"
+                                    disabled={loading}
+                                    className="flex-1 bg-indigo-600 text-white rounded-xl py-3 text-sm font-bold shadow-sm hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-500/20 disabled:opacity-50 transition-all active:scale-[0.98]"
                                 >
-
-                                    {loading
-                                        ? "Saving..."
-                                        : editingId
-                                            ? "Update Supplier"
-                                            : "Add Supplier"}
-
+                                    {loading ? "Saving..." : editingId ? "Update Record" : "Save Supplier"}
                                 </button>
-
                             </div>
-
                         </form>
-
                     </div>
-
                 </div>
-
             )}
-
         </div>
     );
 }
