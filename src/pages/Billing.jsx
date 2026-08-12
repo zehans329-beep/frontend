@@ -43,6 +43,9 @@ export default function Billing() {
     const [mobile, setMobile] =
         useState("");
 
+    const [paymentMethod, setPaymentMethod] =
+        useState("cash");
+
 
     // =========================
     // CAMERA SCANNER
@@ -935,6 +938,10 @@ export default function Billing() {
                                             Number(
                                                 item.discount
                                             ) || 0,
+
+                                        // NEW
+                                        paymentMethod:
+                                        paymentMethod,
                                     })
                                 ),
 
@@ -1686,6 +1693,40 @@ export default function Billing() {
                                 </span>
 
                             </div>
+
+                        </div>
+
+                        {/* =================================================
+    PAYMENT METHOD
+================================================= */}
+
+                        <div className="mt-4">
+
+                            <label className="text-sm font-medium">
+                                Payment Method
+                            </label>
+
+                            <select
+                                value={paymentMethod}
+                                onChange={(e) =>
+                                    setPaymentMethod(
+                                        e.target.value
+                                    )
+                                }
+                                className="w-full border rounded-lg p-2 mt-1"
+                            >
+                                <option value="cash">
+                                    Cash
+                                </option>
+
+                                <option value="card">
+                                    Card
+                                </option>
+
+                                <option value="credit">
+                                    Credit
+                                </option>
+                            </select>
 
                         </div>
 

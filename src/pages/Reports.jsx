@@ -8,6 +8,7 @@ export default function Reports() {
     // =====================================================
 
     const [daily, setDaily] = useState({
+
         grossSales: 0,
         returns: 0,
         netSales: 0,
@@ -21,6 +22,11 @@ export default function Reports() {
 
         itemsSold: 0,
         itemsReturned: 0,
+
+        // PAYMENT METHODS
+        cash: 0,
+        card: 0,
+        credit: 0,
     });
 
 
@@ -29,6 +35,7 @@ export default function Reports() {
     // =====================================================
 
     const [monthly, setMonthly] = useState({
+
         grossSales: 0,
         returns: 0,
         netSales: 0,
@@ -42,6 +49,11 @@ export default function Reports() {
 
         itemsSold: 0,
         itemsReturned: 0,
+
+        // PAYMENT METHODS
+        cash: 0,
+        card: 0,
+        credit: 0,
     });
 
 
@@ -58,7 +70,9 @@ export default function Reports() {
     // =====================================================
 
     useEffect(() => {
+
         loadReports();
+
     }, []);
 
 
@@ -155,6 +169,26 @@ export default function Reports() {
                     Number(
                         dailyResponse.data?.itemsReturned
                     ) || 0,
+
+
+                // =================================================
+                // PAYMENT METHODS
+                // =================================================
+
+                cash:
+                    Number(
+                        dailyResponse.data?.cash
+                    ) || 0,
+
+                card:
+                    Number(
+                        dailyResponse.data?.card
+                    ) || 0,
+
+                credit:
+                    Number(
+                        dailyResponse.data?.credit
+                    ) || 0,
             });
 
 
@@ -216,6 +250,26 @@ export default function Reports() {
                     Number(
                         monthlyResponse.data?.itemsReturned
                     ) || 0,
+
+
+                // =================================================
+                // PAYMENT METHODS
+                // =================================================
+
+                cash:
+                    Number(
+                        monthlyResponse.data?.cash
+                    ) || 0,
+
+                card:
+                    Number(
+                        monthlyResponse.data?.card
+                    ) || 0,
+
+                credit:
+                    Number(
+                        monthlyResponse.data?.credit
+                    ) || 0,
             });
 
 
@@ -229,6 +283,7 @@ export default function Reports() {
         } finally {
 
             setLoading(false);
+
         }
     };
 
@@ -244,6 +299,7 @@ export default function Reports() {
         ).toLocaleString(
             "en-LK"
         );
+
     };
 
 
@@ -254,6 +310,7 @@ export default function Reports() {
     if (loading) {
 
         return (
+
             <div className="max-w-7xl mx-auto">
 
                 <div className="mb-6">
@@ -263,7 +320,7 @@ export default function Reports() {
                     </h2>
 
                     <p className="text-gray-500">
-                        Sales and profit reports
+                        Sales, profit and payment reports
                     </p>
 
                 </div>
@@ -276,6 +333,7 @@ export default function Reports() {
                 </div>
 
             </div>
+
         );
     }
 
@@ -290,7 +348,7 @@ export default function Reports() {
 
             {/* =================================================
                 HEADER
-            ================================================== */}
+            ================================================= */}
 
             <div className="mb-6">
 
@@ -299,7 +357,7 @@ export default function Reports() {
                 </h2>
 
                 <p className="text-gray-500">
-                    Sales and profit reports
+                    Sales, profit and payment reports
                 </p>
 
             </div>
@@ -307,14 +365,14 @@ export default function Reports() {
 
             {/* =================================================
                 DAILY + MONTHLY
-            ================================================== */}
+            ================================================= */}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
 
                 {/* =================================================
                     TODAY
-                ================================================== */}
+                ================================================= */}
 
                 <div className="bg-white border rounded-xl p-5">
 
@@ -353,10 +411,13 @@ export default function Reports() {
                             </span>
 
                             <strong className="text-red-600">
+
                                 - Rs.{" "}
+
                                 {money(
                                     daily.returns
                                 )}
+
                             </strong>
 
                         </div>
@@ -371,11 +432,86 @@ export default function Reports() {
                             </span>
 
                             <strong className="text-lg">
+
                                 Rs.{" "}
+
                                 {money(
                                     daily.netSales
                                 )}
+
                             </strong>
+
+                        </div>
+
+
+                        {/* =================================================
+                            PAYMENT BREAKDOWN
+                        ================================================= */}
+
+                        <div className="border-t pt-4">
+
+                            <h4 className="font-semibold mb-3">
+                                Payment Breakdown
+                            </h4>
+
+
+                            <div className="space-y-3">
+
+
+                                {/* Cash */}
+
+                                <div className="flex justify-between">
+
+                                    <span className="text-gray-600">
+                                        Cash
+                                    </span>
+
+                                    <strong>
+                                        Rs.{" "}
+                                        {money(
+                                            daily.cash
+                                        )}
+                                    </strong>
+
+                                </div>
+
+
+                                {/* Card */}
+
+                                <div className="flex justify-between">
+
+                                    <span className="text-gray-600">
+                                        Card
+                                    </span>
+
+                                    <strong>
+                                        Rs.{" "}
+                                        {money(
+                                            daily.card
+                                        )}
+                                    </strong>
+
+                                </div>
+
+
+                                {/* Credit */}
+
+                                <div className="flex justify-between">
+
+                                    <span className="text-gray-600">
+                                        Credit
+                                    </span>
+
+                                    <strong>
+                                        Rs.{" "}
+                                        {money(
+                                            daily.credit
+                                        )}
+                                    </strong>
+
+                                </div>
+
+                            </div>
 
                         </div>
 
@@ -389,10 +525,13 @@ export default function Reports() {
                             </span>
 
                             <strong>
+
                                 Rs.{" "}
+
                                 {money(
                                     daily.grossProfit
                                 )}
+
                             </strong>
 
                         </div>
@@ -407,10 +546,13 @@ export default function Reports() {
                             </span>
 
                             <strong className="text-red-600">
+
                                 - Rs.{" "}
+
                                 {money(
                                     daily.returnedProfit
                                 )}
+
                             </strong>
 
                         </div>
@@ -425,10 +567,13 @@ export default function Reports() {
                             </span>
 
                             <strong className="text-lg">
+
                                 Rs.{" "}
+
                                 {money(
                                     daily.netProfit
                                 )}
+
                             </strong>
 
                         </div>
@@ -437,6 +582,7 @@ export default function Reports() {
                         {/* Counts */}
 
                         <div className="border-t pt-4 grid grid-cols-2 gap-4">
+
 
                             <div>
 
@@ -498,7 +644,7 @@ export default function Reports() {
 
                 {/* =================================================
                     MONTHLY
-                ================================================== */}
+                ================================================= */}
 
                 <div className="bg-white border rounded-xl p-5">
 
@@ -519,10 +665,13 @@ export default function Reports() {
                             </span>
 
                             <strong>
+
                                 Rs.{" "}
+
                                 {money(
                                     monthly.grossSales
                                 )}
+
                             </strong>
 
                         </div>
@@ -537,10 +686,13 @@ export default function Reports() {
                             </span>
 
                             <strong className="text-red-600">
+
                                 - Rs.{" "}
+
                                 {money(
                                     monthly.returns
                                 )}
+
                             </strong>
 
                         </div>
@@ -555,11 +707,86 @@ export default function Reports() {
                             </span>
 
                             <strong className="text-lg">
+
                                 Rs.{" "}
+
                                 {money(
                                     monthly.netSales
                                 )}
+
                             </strong>
+
+                        </div>
+
+
+                        {/* =================================================
+                            PAYMENT BREAKDOWN
+                        ================================================= */}
+
+                        <div className="border-t pt-4">
+
+                            <h4 className="font-semibold mb-3">
+                                Payment Breakdown
+                            </h4>
+
+
+                            <div className="space-y-3">
+
+
+                                {/* Cash */}
+
+                                <div className="flex justify-between">
+
+                                    <span className="text-gray-600">
+                                        Cash
+                                    </span>
+
+                                    <strong>
+                                        Rs.{" "}
+                                        {money(
+                                            monthly.cash
+                                        )}
+                                    </strong>
+
+                                </div>
+
+
+                                {/* Card */}
+
+                                <div className="flex justify-between">
+
+                                    <span className="text-gray-600">
+                                        Card
+                                    </span>
+
+                                    <strong>
+                                        Rs.{" "}
+                                        {money(
+                                            monthly.card
+                                        )}
+                                    </strong>
+
+                                </div>
+
+
+                                {/* Credit */}
+
+                                <div className="flex justify-between">
+
+                                    <span className="text-gray-600">
+                                        Credit
+                                    </span>
+
+                                    <strong>
+                                        Rs.{" "}
+                                        {money(
+                                            monthly.credit
+                                        )}
+                                    </strong>
+
+                                </div>
+
+                            </div>
 
                         </div>
 
@@ -573,10 +800,13 @@ export default function Reports() {
                             </span>
 
                             <strong>
+
                                 Rs.{" "}
+
                                 {money(
                                     monthly.grossProfit
                                 )}
+
                             </strong>
 
                         </div>
@@ -591,10 +821,13 @@ export default function Reports() {
                             </span>
 
                             <strong className="text-red-600">
+
                                 - Rs.{" "}
+
                                 {money(
                                     monthly.returnedProfit
                                 )}
+
                             </strong>
 
                         </div>
@@ -609,10 +842,13 @@ export default function Reports() {
                             </span>
 
                             <strong className="text-lg">
+
                                 Rs.{" "}
+
                                 {money(
                                     monthly.netProfit
                                 )}
+
                             </strong>
 
                         </div>
@@ -621,6 +857,7 @@ export default function Reports() {
                         {/* Counts */}
 
                         <div className="border-t pt-4 grid grid-cols-2 gap-4">
+
 
                             <div>
 
@@ -682,5 +919,6 @@ export default function Reports() {
             </div>
 
         </div>
+
     );
 }
