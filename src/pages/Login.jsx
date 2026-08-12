@@ -51,7 +51,7 @@ export default function Login() {
             <div className="bg-white w-full max-w-md p-6 rounded-xl shadow-sm">
                 <div className="mb-6">
                     <h1 className="text-2xl font-bold">
-                        Simple POS
+                        Seylora POS
                     </h1>
 
                     <p className="text-gray-500 mt-1">
