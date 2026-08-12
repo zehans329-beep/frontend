@@ -8,6 +8,7 @@ import {
     LogOut,
     Package,
     ShoppingCart,
+    Truck,
     Wallet,
 } from "lucide-react";
 
@@ -77,6 +78,11 @@ export default function Navbar() {
             name: "Reports",
             path: "/reports",
             icon: BarChart3,
+        },
+        {
+            name: "Suppliers",
+            path: "/suppliers",
+            icon: Truck,
         },
 
     ];

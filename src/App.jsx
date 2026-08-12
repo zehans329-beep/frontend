@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
+
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
@@ -9,7 +10,7 @@ import Reports from "./pages/Reports";
 import BarcodePrint from "./pages/BarcodePrint";
 import Returns from "./pages/Returns";
 import Accounts from "./pages/Accounts";
-
+import Suppliers from "./pages/Suppliers";
 import Layout from "./components/Layout";
 
 function ProtectedRoute({ children }) {
@@ -81,6 +82,10 @@ export default function App() {
                 <Route
                     path="barcode-print"
                     element={<BarcodePrint />}
+                />
+                <Route
+                    path="/suppliers"
+                    element={<Suppliers />}
                 />
 
             </Route>
