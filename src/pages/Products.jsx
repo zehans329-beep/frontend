@@ -68,7 +68,7 @@ export default function Products() {
 
         barcode: "",
 
-        lowStockLevel: 3,
+        lowStockLevel: 0,
 
     });
 
@@ -340,7 +340,7 @@ export default function Products() {
 
             barcode: "",
 
-            lowStockLevel: 3,
+            lowStockLevel: 0,
 
         });
 
@@ -431,7 +431,7 @@ export default function Products() {
 
             barcode: "",
 
-            lowStockLevel: 3,
+            lowStockLevel: 0,
 
         });
 
@@ -1350,7 +1350,7 @@ export default function Products() {
                                                     ) <=
                                                     Number(
                                                         product.lowStockLevel ??
-                                                        3
+                                                        0
                                                     )
 
                                                         ? "text-red-600 font-semibold"
