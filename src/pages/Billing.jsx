@@ -822,251 +822,231 @@ export default function Billing() {
             0
         );
 
+// =====================================================
+// COMPLETE BILL
+// =====================================================
 
-    // =====================================================
-    // COMPLETE BILL
-    // =====================================================
+    const completeBill = async () => {
 
-    const completeBill =
-        async () => {
+        // =========================
+        // CHECK CART
+        // =========================
 
-            // =========================
-            // CHECK CART
-            // =========================
+        if (!cart.length) {
 
-            if (!cart.length) {
+            alert("Cart is empty");
+
+            return;
+        }
+
+
+        // =========================
+        // CHECK DISCOUNTS
+        // =========================
+
+        for (const item of cart) {
+
+            const discount =
+                Number(item.discount) || 0;
+
+            const price =
+                Number(item.retailPrice) || 0;
+
+
+            if (
+                discount < 0 ||
+                discount > price
+            ) {
 
                 alert(
-                    "Cart is empty"
+                    `Invalid discount for ${item.name}`
                 );
 
                 return;
             }
+        }
 
+
+        setLoading(true);
+
+
+        try {
 
             // =========================
-            // CHECK MOBILE
+            // CREATE SALE
             // =========================
 
-            if (!mobile.trim()) {
+            const response =
+                await api.post(
+                    "/sales",
+                    {
 
-                alert(
-                    "Enter customer mobile number"
+                        // =========================================
+                        // ITEMS
+                        // =========================================
+
+                        items:
+                            cart.map(
+                                (item) => ({
+
+                                    productId:
+                                    item._id,
+
+                                    name:
+                                    item.name,
+
+                                    quantity:
+                                        Number(
+                                            item.cartQuantity
+                                        ),
+
+                                    price:
+                                        Number(
+                                            item.retailPrice
+                                        ),
+
+                                    wholesalePrice:
+                                        Number(
+                                            item.wholesalePrice
+                                        ),
+
+                                    discount:
+                                        Number(
+                                            item.discount
+                                        ) || 0,
+                                })
+                            ),
+
+
+                        // =========================================
+                        // TOTAL
+                        // =========================================
+
+                        total:
+                        total,
+
+
+                        // =========================================
+                        // PROFIT
+                        // =========================================
+
+                        profit:
+                        profit,
+
+
+                        // =========================================
+                        // CUSTOMER MOBILE
+                        // OPTIONAL
+                        // =========================================
+
+                        customerMobile:
+                            mobile.trim(),
+
+
+                        // =========================================
+                        // PAYMENT METHOD
+                        // =========================================
+
+                        paymentMethod:
+                        paymentMethod,
+                    }
                 );
 
-                return;
-            }
-
 
             // =========================
-            // CHECK DISCOUNTS
+            // GET SALE NUMBER
             // =========================
 
-            for (
-                const item of cart
-                ) {
+            const createdSale =
+                response.data?.sale;
 
-                const discount =
-                    Number(
-                        item.discount
-                    ) || 0;
-
-                const price =
-                    Number(
-                        item.retailPrice
-                    ) || 0;
+            const saleNumber =
+                createdSale?.saleNumber;
 
 
-                if (
-                    discount < 0 ||
-                    discount > price
-                ) {
+            if (saleNumber) {
 
-                    alert(
-                        `Invalid discount for ${item.name}`
-                    );
-
-                    return;
-                }
-            }
+                setLastSaleNumber(
+                    saleNumber
+                );
 
 
-            setLoading(true);
-
-
-            try {
-
-                // =========================
-                // CREATE SALE
-                // =========================
-
-                const response =
-                    await api.post(
-                        "/sales",
-                        {
-                            // =========================================
-                            // ITEMS
-                            // =========================================
-
-                            items:
-                                cart.map(
-                                    (item) => ({
-                                        productId:
-                                        item._id,
-
-                                        name:
-                                        item.name,
-
-                                        quantity:
-                                            Number(
-                                                item.cartQuantity
-                                            ),
-
-                                        price:
-                                            Number(
-                                                item.retailPrice
-                                            ),
-
-                                        wholesalePrice:
-                                            Number(
-                                                item.wholesalePrice
-                                            ),
-
-                                        discount:
-                                            Number(
-                                                item.discount
-                                            ) || 0,
-                                    })
-                                ),
-
-
-                            // =========================================
-                            // TOTAL
-                            // =========================================
-
-                            total:
-                            total,
-
-
-                            // =========================================
-                            // PROFIT
-                            // =========================================
-
-                            profit:
-                            profit,
-
-
-                            // =========================================
-                            // CUSTOMER MOBILE
-                            // =========================================
-
-                            customerMobile:
-                                mobile.trim(),
-
-
-                            // =========================================
-                            // PAYMENT METHOD
-                            // IMPORTANT
-                            // =========================================
-
-                            paymentMethod:
-                            paymentMethod,
-                        }
-                    );
-
-                // =========================
-                // GET SALE NUMBER
-                // =========================
-
-                const createdSale =
-                    response.data?.sale;
-
-                const saleNumber =
-                    createdSale?.saleNumber;
-
-
-                if (saleNumber) {
-
-                    setLastSaleNumber(
+                const formattedSaleNumber =
+                    String(
                         saleNumber
+                    ).padStart(
+                        6,
+                        "0"
                     );
 
-                    const formattedSaleNumber =
-                        String(
-                            saleNumber
-                        ).padStart(
-                            6,
-                            "0"
-                        );
 
-                    alert(
-                        `Bill completed successfully\n\nSale ID: #${formattedSaleNumber}\nTotal: Rs. ${Number(total).toLocaleString()}`
-                    );
-
-                } else {
-
-                    setLastSaleNumber(
-                        null
-                    );
-
-                    alert(
-                        "Bill completed successfully"
-                    );
-                }
-
-
-                // =========================
-                // CLEAR CART
-                // =========================
-
-                setCart([]);
-
-
-                // =========================
-                // CLEAR MOBILE
-                // =========================
-
-                setMobile(
-                    ""
+                alert(
+                    `Bill completed successfully\n\n` +
+                    `Sale ID: #${formattedSaleNumber}\n` +
+                    `Total: Rs. ${Number(
+                        total
+                    ).toLocaleString()}`
                 );
 
+            } else {
 
-                // =========================
-                // CLEAR SEARCH
-                // =========================
-
-                setSearch(
-                    ""
-                );
-
-
-                // =========================
-                // REFRESH PRODUCTS
-                // =========================
-
-                await loadProducts();
-
-
-            } catch (error) {
-
-                console.error(
-                    "Complete bill error:",
-                    error
+                setLastSaleNumber(
+                    null
                 );
 
                 alert(
-                    error.response?.data
-                        ?.message ||
-                    "Failed to complete bill"
-                );
-
-            } finally {
-
-                setLoading(
-                    false
+                    "Bill completed successfully"
                 );
             }
-        };
+
+
+            // =========================
+            // CLEAR CART
+            // =========================
+
+            setCart([]);
+
+
+            // =========================
+            // CLEAR MOBILE
+            // =========================
+
+            setMobile("");
+
+
+            // =========================
+            // CLEAR SEARCH
+            // =========================
+
+            setSearch("");
+
+
+            // =========================
+            // REFRESH PRODUCTS
+            // =========================
+
+            await loadProducts();
+
+
+        } catch (error) {
+
+            console.error(
+                "Complete bill error:",
+                error
+            );
+
+
+            alert(
+                error.response?.data
+                    ?.message ||
+                "Failed to complete bill"
+            );
+
+        } finally {
+
+            setLoading(false);
+        }
+    };
 
 
     // =====================================================
@@ -1748,16 +1728,12 @@ export default function Billing() {
 
                             <input
                                 type="tel"
-                                value={
-                                    mobile
-                                }
+                                value={mobile}
                                 onChange={(e) =>
-                                    setMobile(
-                                        e.target.value
-                                    )
+                                    setMobile(e.target.value)
                                 }
-                                placeholder="0771234567"
-                                className="w-full border rounded-lg p-2 mt-1"
+                                placeholder="Customer mobile number (optional)"
+                                className="w-full border rounded-lg p-2"
                             />
 
                         </div>

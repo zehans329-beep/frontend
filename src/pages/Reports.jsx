@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Printer } from "lucide-react";
+import jsPDF from "jspdf";
 import api from "../api/axios";
 
 export default function Reports() {
@@ -75,6 +77,434 @@ export default function Reports() {
 
     }, []);
 
+
+    // =====================================================
+// PRINT MONTHLY PDF REPORT
+// =====================================================
+
+    const printMonthlyReport = () => {
+
+        const doc = new jsPDF();
+
+        const currentDate =
+            new Date().toLocaleDateString(
+                "en-LK",
+                {
+                    timeZone: "Asia/Colombo",
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                }
+            );
+
+        const currentTime =
+            new Date().toLocaleTimeString(
+                "en-LK",
+                {
+                    timeZone: "Asia/Colombo",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                }
+            );
+
+
+        // =================================================
+        // HEADER
+        // =================================================
+
+        doc.setFontSize(20);
+        doc.setFont("helvetica", "bold");
+
+        doc.text(
+            "ZEEM POS",
+            105,
+            20,
+            {
+                align: "center",
+            }
+        );
+
+
+        doc.setFontSize(15);
+
+        doc.text(
+            "Monthly Sales Report",
+            105,
+            30,
+            {
+                align: "center",
+            }
+        );
+
+
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+
+        doc.text(
+            `Generated: ${currentDate} ${currentTime}`,
+            105,
+            38,
+            {
+                align: "center",
+            }
+        );
+
+
+        // =================================================
+        // LINE
+        // =================================================
+
+        doc.line(
+            20,
+            45,
+            190,
+            45
+        );
+
+
+        // =================================================
+        // SALES SUMMARY
+        // =================================================
+
+        doc.setFontSize(13);
+        doc.setFont("helvetica", "bold");
+
+        doc.text(
+            "Sales Summary",
+            20,
+            58
+        );
+
+
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "normal");
+
+
+        let y = 70;
+
+
+        const addRow = (
+            label,
+            value,
+            bold = false
+        ) => {
+
+            doc.setFont(
+                "helvetica",
+                bold
+                    ? "bold"
+                    : "normal"
+            );
+
+
+            doc.text(
+                label,
+                25,
+                y
+            );
+
+
+            doc.text(
+                `Rs. ${money(value)}`,
+                185,
+                y,
+                {
+                    align: "right",
+                }
+            );
+
+
+            y += 10;
+        };
+
+
+        addRow(
+            "Gross Sales",
+            monthly.grossSales
+        );
+
+
+        addRow(
+            "Returns",
+            monthly.returns
+        );
+
+
+        y += 2;
+
+        doc.line(
+            25,
+            y,
+            185,
+            y
+        );
+
+        y += 10;
+
+
+        addRow(
+            "Net Sales",
+            monthly.netSales,
+            true
+        );
+
+
+        y += 3;
+
+
+        // =================================================
+        // PROFIT
+        // =================================================
+
+        doc.setFontSize(13);
+        doc.setFont(
+            "helvetica",
+            "bold"
+        );
+
+        doc.text(
+            "Profit Summary",
+            20,
+            y
+        );
+
+        y += 12;
+
+
+        doc.setFontSize(11);
+
+
+        addRow(
+            "Gross Profit",
+            monthly.grossProfit
+        );
+
+
+        addRow(
+            "Returned Profit",
+            monthly.returnedProfit
+        );
+
+
+        y += 2;
+
+        doc.line(
+            25,
+            y,
+            185,
+            y
+        );
+
+        y += 10;
+
+
+        addRow(
+            "Net Profit",
+            monthly.netProfit,
+            true
+        );
+
+
+        // =================================================
+        // TRANSACTION SUMMARY
+        // =================================================
+
+        y += 8;
+
+
+        doc.setFontSize(13);
+        doc.setFont(
+            "helvetica",
+            "bold"
+        );
+
+        doc.text(
+            "Transaction Summary",
+            20,
+            y
+        );
+
+        y += 12;
+
+
+        doc.setFontSize(11);
+        doc.setFont(
+            "helvetica",
+            "normal"
+        );
+
+
+        const addCountRow = (
+            label,
+            value
+        ) => {
+
+            doc.text(
+                label,
+                25,
+                y
+            );
+
+
+            doc.text(
+                String(value),
+                185,
+                y,
+                {
+                    align: "right",
+                }
+            );
+
+
+            y += 10;
+        };
+
+
+        addCountRow(
+            "Total Bills",
+            monthly.salesCount
+        );
+
+
+        addCountRow(
+            "Total Returns",
+            monthly.returnsCount
+        );
+
+
+        addCountRow(
+            "Items Sold",
+            monthly.itemsSold
+        );
+
+
+        addCountRow(
+            "Items Returned",
+            monthly.itemsReturned
+        );
+
+
+        // =================================================
+        // FINAL SUMMARY BOX
+        // =================================================
+
+        y += 10;
+
+
+        doc.setFontSize(13);
+        doc.setFont(
+            "helvetica",
+            "bold"
+        );
+
+        doc.text(
+            "Monthly Summary",
+            20,
+            y
+        );
+
+
+        y += 12;
+
+
+        doc.setFontSize(11);
+
+
+        doc.text(
+            "Net Sales",
+            25,
+            y
+        );
+
+        doc.text(
+            `Rs. ${money(monthly.netSales)}`,
+            185,
+            y,
+            {
+                align: "right",
+            }
+        );
+
+
+        y += 10;
+
+
+        doc.text(
+            "Net Profit",
+            25,
+            y
+        );
+
+        doc.text(
+            `Rs. ${money(monthly.netProfit)}`,
+            185,
+            y,
+            {
+                align: "right",
+            }
+        );
+
+
+        // =================================================
+        // FOOTER
+        // =================================================
+
+        doc.line(
+            20,
+            270,
+            190,
+            270
+        );
+
+
+        doc.setFontSize(9);
+        doc.setFont(
+            "helvetica",
+            "normal"
+        );
+
+
+        doc.text(
+            "Generated by ZEEM POS",
+            105,
+            278,
+            {
+                align: "center",
+            }
+        );
+
+
+        doc.text(
+            "Seylora IT Solutions",
+            105,
+            284,
+            {
+                align: "center",
+            }
+        );
+
+
+        // =================================================
+        // SAVE PDF
+        // =================================================
+
+        const month =
+            new Date().toLocaleString(
+                "en-US",
+                {
+                    month: "long",
+                }
+            );
+
+        const year =
+            new Date().getFullYear();
+
+
+        doc.save(
+            `Zeem-Monthly-Report-${month}-${year}.pdf`
+        );
+    };
 
     const loadReports = async () => {
 
@@ -648,9 +1078,23 @@ export default function Reports() {
 
                 <div className="bg-white border rounded-xl p-5">
 
-                    <h3 className="font-semibold text-lg mb-5">
-                        Monthly Report
-                    </h3>
+                    <div className="flex items-center justify-between mb-5">
+
+                        <h3 className="font-semibold text-lg">
+                            Monthly Report
+                        </h3>
+
+                        <button
+                            type="button"
+                            onClick={printMonthlyReport}
+                            className="flex items-center gap-2 bg-black text-white px-3 py-2 rounded-lg text-sm hover:bg-gray-800"
+                        >
+                            <Printer size={16} />
+
+                            Print / PDF
+                        </button>
+
+                    </div>
 
 
                     <div className="space-y-4">
