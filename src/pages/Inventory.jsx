@@ -83,42 +83,49 @@ export default function Inventory() {
 
 
     // =====================================================
-    // CHECK LOW STOCK
-    // =====================================================
+// CHECK LOW STOCK
+// =====================================================
 
-    const isLowStock = (
-        product
-    ) => {
+    const isLowStock = (product) => {
 
         const quantity =
-            Number(
-                product.quantity
-            ) || 0;
-
+            Number(product.quantity) || 0;
 
         const lowStockLevel =
-            Number(
-                product.lowStockLevel ?? 0
-            );
+            Number(product.lowStockLevel ?? 0);
 
 
-        // 0 = Low stock alert disabled
+        // =================================================
+        // OUT OF STOCK
+        // Always considered action required
+        // =================================================
 
-        if (
-            lowStockLevel <= 0
-        ) {
-
-            return false;
-
+        if (quantity <= 0) {
+            return true;
         }
 
 
-        return (
-            quantity <=
-            lowStockLevel
-        );
-    };
+        // =================================================
+        // LOW STOCK ALERT DISABLED
+        // =================================================
+        //
+        // 0 means:
+        // Don't show low-stock warning above zero.
+        //
+        // But zero stock is still handled above.
+        //
 
+        if (lowStockLevel <= 0) {
+            return false;
+        }
+
+
+        // =================================================
+        // LOW STOCK
+        // =================================================
+
+        return quantity <= lowStockLevel;
+    };
 
     // =====================================================
     // SEARCH FILTER
