@@ -133,7 +133,7 @@ export default function Products() {
             retailPrice: product.retailPrice ?? "",
             quantity: product.quantity ?? "",
             barcode: product.barcode || "",
-            lowStockLevel: product.lowStockLevel ?? 3,
+            lowStockLevel: product.lowStockLevel ?? 0,
         });
         setShowForm(true);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -369,7 +369,7 @@ export default function Products() {
                                     value={form.lowStockLevel}
                                     onChange={handleChange}
                                     className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-medium focus:bg-white focus:ring-2 focus:ring-slate-900 outline-none transition-all"
-                                    placeholder="3"
+                                    placeholder="0"
                                     min="0"
                                     required
                                 />
@@ -460,7 +460,10 @@ export default function Products() {
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                         {filteredProducts.map((product) => {
-                            const isLowStock = Number(product.quantity) <= Number(product.lowStockLevel ?? 0);
+                            const isLowStock =
+                                Number(product.lowStockLevel ?? 0) > 0 &&
+                                Number(product.quantity) <=
+                                Number(product.lowStockLevel);
 
                             return (
                                 <tr key={product._id} className="hover:bg-slate-50/50 transition-colors group">
@@ -492,7 +495,7 @@ export default function Products() {
                                                     {product.quantity} Units
                                                 </span>
                                             <span className="text-[10px] font-medium text-slate-400">
-                                                    Alert at {product.lowStockLevel ?? 3}
+                                                    Alert at {product.lowStockLevel ?? 0}
                                                 </span>
                                         </div>
                                     </td>
