@@ -10,7 +10,6 @@ import {
     ShoppingCart,
     Truck,
     Wallet,
-    Command,
     Menu,
     X
 } from "lucide-react";
@@ -72,18 +71,24 @@ export default function Navbar() {
                     </button>
 
                     {/* Logo */}
-                    <div className="flex items-center gap-2.5">
-                        <div className="bg-slate-900 p-2 rounded-xl shadow-sm">
-                            <Command size={18} className="text-white" strokeWidth={2.5} />
-                        </div>
-                        <div className="hidden sm:flex flex-col">
-                            <h1 className="text-lg font-black text-slate-900 tracking-tight leading-none">
+                    <div className="flex items-center gap-3">
+
+                        <img
+                            src="/seylora-logo.jpg"
+                            alt="Seylora IT Solutions"
+                            className="h-10 w-auto object-contain"
+                        />
+
+                        <div className="flex flex-col">
+                            <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-none">
                                 Seylora POS
                             </h1>
-                            <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-0.5">
-                                Enterprise
-                            </span>
+
+                            <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-0.5">
+        Enterprise
+    </span>
                         </div>
+
                     </div>
                 </div>
 
