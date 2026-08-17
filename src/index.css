@@ -431,6 +431,23 @@ textarea {
 
 
     /* -----------------------------------------------------
+       HIDE POS NAVBAR DURING BARCODE PRINTING
+
+       Prevent the application navbar from appearing
+       between barcode rows in the printed output.
+    ----------------------------------------------------- */
+
+    body:has(.barcode-print-page) header {
+        display: none !important;
+        visibility: hidden !important;
+        height: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+
+    /* -----------------------------------------------------
        HIDE NORMAL UI
     ----------------------------------------------------- */
 

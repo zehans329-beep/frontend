@@ -53,7 +53,7 @@ export default function Navbar() {
     // COMPACT PREMIUM UI RENDER
     // =====================================================
     return (
-        <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm font-sans h-16 flex items-center relative">
+        <header className="pos-navbar bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm font-sans h-16 flex items-center relative">
             <div className="w-full max-w-[1400px] mx-auto px-4 lg:px-8 flex items-center justify-between gap-4">
 
                 {/* =================================================
