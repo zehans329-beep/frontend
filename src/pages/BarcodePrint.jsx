@@ -30,41 +30,36 @@ const BARCODE_SIZES = {
     extraSmall: {
         name: "Extra Small",
         shortName: "XS",
-        width: 1.0,
-        height: 25,
-        fontSize: 8,
+        width: 40,
+        height: 20,
     },
 
     small: {
         name: "Small",
         shortName: "S",
-        width: 1.2,
-        height: 30,
-        fontSize: 9,
+        width: 50,
+        height: 25,
     },
 
     medium: {
         name: "Medium",
         shortName: "M",
-        width: 1.6,
-        height: 38,
-        fontSize: 10,
+        width: 65,
+        height: 30,
     },
 
     large: {
         name: "Large",
         shortName: "L",
-        width: 1.8,
-        height: 44,
-        fontSize: 11,
+        width: 80,
+        height: 38,
     },
 
     extraLarge: {
         name: "Extra Large",
         shortName: "XL",
-        width: 2.0,
-        height: 50,
-        fontSize: 12,
+        width: 90,
+        height: 45,
     },
 };
 
@@ -77,14 +72,7 @@ function BarcodeLabel({
                           product,
                           barcodeSize,
                       }) {
-
-    const barcodeRef =
-        useRef(null);
-
-
-    // =================================================
-    // PRODUCT VALUES
-    // =================================================
+    const barcodeRef = useRef(null);
 
     const productName =
         String(
@@ -92,19 +80,16 @@ function BarcodeLabel({
             "Product"
         ).trim();
 
-
     const barcodeValue =
         String(
             product?.barcode ||
             ""
         ).trim();
 
-
     const retailPrice =
         Number(
             product?.retailPrice
         );
-
 
     const formattedPrice =
         Number.isFinite(
@@ -119,24 +104,15 @@ function BarcodeLabel({
             )
             : "0.00";
 
-
-    // =================================================
-    // BARCODE SETTINGS
-    // =================================================
-
+    // The preset controls the COMPLETE label,
+    // not only the barcode.
     const settings =
         BARCODE_SIZES[
             barcodeSize
             ] ||
         BARCODE_SIZES.medium;
 
-
-    // =================================================
-    // GENERATE BARCODE
-    // =================================================
-
     useLayoutEffect(() => {
-
         if (
             !barcodeRef.current ||
             !barcodeValue
@@ -144,14 +120,37 @@ function BarcodeLabel({
             return;
         }
 
-
         try {
+            barcodeRef.current.innerHTML = "";
 
-            // Clear previous barcode
+            // Barcode is scaled to fit inside the selected
+            // complete label size.
+            const barcodeWidth =
+                Math.max(
+                    0.8,
+                    Math.min(
+                        2,
+                        settings.width / 45
+                    )
+                );
 
-            barcodeRef.current.innerHTML =
-                "";
+            const barcodeHeight =
+                Math.max(
+                    15,
+                    Math.min(
+                        42,
+                        settings.height * 0.42
+                    )
+                );
 
+            const fontSize =
+                Math.max(
+                    7,
+                    Math.min(
+                        12,
+                        settings.height / 3.5
+                    )
+                );
 
             JsBarcode(
                 barcodeRef.current,
@@ -160,21 +159,21 @@ function BarcodeLabel({
                     format: "CODE128",
 
                     width:
-                    settings.width,
+                    barcodeWidth,
 
                     height:
-                    settings.height,
+                    barcodeHeight,
 
                     displayValue:
                         true,
 
                     fontSize:
-                    settings.fontSize,
+                    fontSize,
 
                     fontOptions:
                         "bold",
 
-                    textMargin: 2,
+                    textMargin: 1,
 
                     margin: 0,
 
@@ -187,31 +186,20 @@ function BarcodeLabel({
                     flat: true,
                 }
             );
-
         } catch (error) {
-
             console.error(
                 "Barcode generation error:",
                 error
             );
-
         }
-
     }, [
         barcodeValue,
         barcodeSize,
         settings.width,
         settings.height,
-        settings.fontSize,
     ]);
 
-
-    // =================================================
-    // LABEL
-    // =================================================
-
     return (
-
         <div
             className="
                 barcode-label
@@ -221,81 +209,65 @@ function BarcodeLabel({
                 items-center
                 justify-center
 
-                p-2.5
-
-                border
-                border-slate-300
-                border-dashed
-
-                rounded-lg
-
-                bg-white
-
-                w-full
-
                 overflow-hidden
 
                 text-center
 
-                print:border-solid
-                print:border-slate-300
-                print:rounded-none
+                bg-white
 
                 break-inside-avoid
                 page-break-inside-avoid
             "
-        >
+            style={{
+                "--label-width":
+                    `${settings.width}mm`,
 
-            {/* ==========================================
-                PRODUCT NAME
-            ========================================== */}
+                "--label-height":
+                    `${settings.height}mm`,
+            }}
+        >
+            {/* PRODUCT NAME */}
 
             <div
                 className="
                     label-name
+
+                    w-full
 
                     text-[10px]
                     font-bold
 
                     text-slate-800
 
-                    uppercase
-                    tracking-tight
-
-                    truncate
-
-                    w-full
-
                     leading-tight
 
                     mb-1
+
+                    truncate
+
+                    text-center
                 "
                 title={productName}
             >
                 {productName}
             </div>
 
-
-            {/* ==========================================
-                BARCODE
-            ========================================== */}
+            {/* BARCODE */}
 
             {barcodeValue ? (
-
                 <svg
                     ref={barcodeRef}
                     className="
                         barcode-svg
 
-                        max-w-full
-
                         block
+
+                        max-w-full
+                        max-h-full
                     "
                     preserveAspectRatio="xMidYMid meet"
                 />
-
             ) : (
-
                 <div
                     className="
                         no-barcode
@@ -304,10 +276,7 @@ function BarcodeLabel({
                         items-center
                         justify-center
 
-                        h-[40px]
-
                         text-[9px]
-
                         font-bold
 
                         text-red-600
@@ -315,13 +284,9 @@ function BarcodeLabel({
                 >
                     NO BARCODE
                 </div>
-
             )}
 
-
-            {/* ==========================================
-                PRICE
-            ========================================== */}
+            {/* PRICE */}
 
             <div
                 className="
@@ -335,16 +300,12 @@ function BarcodeLabel({
 
                     mt-1
 
-                    tracking-tighter
-
                     whitespace-nowrap
                 "
             >
                 Rs. {formattedPrice}
             </div>
-
         </div>
-
     );
 }
 
@@ -1792,12 +1753,16 @@ export default function BarcodePrint() {
 
                             <div
                                 className="
-                                    grid
+                                    barcode-preview-grid
 
-                                    grid-cols-4
-                                    sm:grid-cols-5
+                                    flex
+                                    flex-wrap
+                                    items-start
+                                    content-start
 
                                     gap-3
+
+                                    w-full
                                 "
                             >
 
@@ -1852,12 +1817,12 @@ export default function BarcodePrint() {
                     className="
                         barcode-grid
 
-                        grid
+                        flex
+                        flex-wrap
+                        items-start
+                        content-start
 
-                        grid-cols-5
-
-                        gap-x-2
-                        gap-y-4
+                        gap-[3mm]
 
                         w-full
                     "
