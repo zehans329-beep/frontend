@@ -11,6 +11,7 @@ import {
     Truck,
     Wallet,
     Menu,
+    CreditCard,
     X
 } from "lucide-react";
 
@@ -45,6 +46,7 @@ export default function Navbar() {
         { name: "Inventory", path: "/inventory", icon: Boxes },
         { name: "Returns", path: "/returns", icon: RotateCcw },
         { name: "Accounts", path: "/accounts", icon: Wallet },
+        {name: "Credit", path: "/credit-accounts", icon: CreditCard},
         { name: "Reports", path: "/reports", icon: BarChart3 },
         { name: "Suppliers", path: "/suppliers", icon: Truck },
     ];

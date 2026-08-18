@@ -8,7 +8,8 @@ import {
     X,
     CreditCard,
     Smartphone,
-    ShoppingCart
+    ShoppingCart,
+    User
 } from "lucide-react";
 import api from "../api/axios";
 import BarcodeScanner from "../components/BarcodeScanner";
@@ -22,7 +23,6 @@ export default function Billing() {
     const [cart, setCart] = useState([]);
     const [search, setSearch] = useState("");
     const [mobile, setMobile] = useState("");
-    const [paymentMethod, setPaymentMethod] = useState("cash");
     const [showScanner, setShowScanner] = useState(false);
     const [loading, setLoading] = useState(false);
     const [lastSaleNumber, setLastSaleNumber] = useState(null);
@@ -30,6 +30,12 @@ export default function Billing() {
 
     const lastScannedBarcode = useRef("");
     const lastScanTime = useRef(0);
+
+    const [customerName, setCustomerName] =
+        useState("");
+
+    const [paymentMethod, setPaymentMethod] =
+        useState("cash");
 
     // Auto-scroll refs
     const cartEndRef = useRef(null);
@@ -312,6 +318,18 @@ export default function Billing() {
             }
         }
 
+        if (paymentMethod === "credit") {
+            if (!customerName.trim()) {
+                alert("Please enter customer name for a credit bill.");
+                return;
+            }
+
+            if (!mobile.trim()) {
+                alert("Please enter customer mobile number for a credit bill.");
+                return;
+            }
+        }
+
         setLoading(true);
 
         try {
@@ -326,8 +344,17 @@ export default function Billing() {
                 })),
                 total: total,
                 profit: profit,
+                customerName: customerName.trim(),
                 customerMobile: mobile.trim(),
                 paymentMethod: paymentMethod,
+                creditAmount:
+                    paymentMethod === "credit"
+                        ? Number(total)
+                        : 0,
+                creditStatus:
+                    paymentMethod === "credit"
+                        ? "unpaid"
+                        : "paid",
             });
 
             const createdSale = response.data?.sale;
@@ -336,10 +363,16 @@ export default function Billing() {
             if (saleNumber) {
                 setLastSaleNumber(saleNumber);
                 const formattedSaleNumber = String(saleNumber).padStart(6, "0");
+
                 alert(
-                    `Bill completed successfully\n\n` +
-                    `Sale ID: #${formattedSaleNumber}\n` +
-                    `Total: Rs. ${Number(total).toLocaleString()}`
+                    paymentMethod === "credit"
+                        ? `Credit bill saved successfully\n\n` +
+                        `Bill No: #${formattedSaleNumber}\n` +
+                        `Customer: ${customerName.trim()}\n` +
+                        `Credit: Rs. ${Number(total).toLocaleString()}`
+                        : `Bill completed successfully\n\n` +
+                        `Sale ID: #${formattedSaleNumber}\n` +
+                        `Total: Rs. ${Number(total).toLocaleString()}`
                 );
             } else {
                 setLastSaleNumber(null);
@@ -348,10 +381,11 @@ export default function Billing() {
 
             setCart([]);
             setMobile("");
+            setCustomerName("");
+            setPaymentMethod("cash");
             setSearch("");
             await loadProducts();
 
-            // Auto scroll to top of page after successful close
             window.scrollTo({ top: 0, behavior: "smooth" });
 
         } catch (error) {
@@ -605,14 +639,24 @@ export default function Billing() {
 
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
 
-                        {/* Row 1: Payment & Mobile Inputs */}
-                        <div className="flex gap-2 w-full sm:w-auto">
+                        {/* Row 1: Payment & Customer Inputs */}
+                        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                             <div className="relative flex-1 sm:w-32">
                                 <CreditCard size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                                 <select
                                     value={paymentMethod}
-                                    onChange={(e) => setPaymentMethod(e.target.value)}
-                                    className="w-full h-9 pl-8 pr-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold outline-none focus:bg-white focus:border-slate-400 cursor-pointer appearance-none"
+                                    onChange={(e) => {
+                                        const method = e.target.value;
+                                        setPaymentMethod(method);
+                                        if (method !== "credit") {
+                                            setCustomerName("");
+                                        }
+                                    }}
+                                    className={`w-full h-9 pl-8 pr-2 border rounded-lg text-xs font-bold outline-none cursor-pointer appearance-none ${
+                                        paymentMethod === "credit"
+                                            ? "bg-amber-50 border-amber-300 text-amber-900"
+                                            : "bg-slate-50 border-slate-200"
+                                    }`}
                                 >
                                     <option value="cash">Cash</option>
                                     <option value="card">Card</option>
@@ -620,14 +664,31 @@ export default function Billing() {
                                 </select>
                             </div>
 
+                            {paymentMethod === "credit" && (
+                                <div className="relative flex-1 sm:w-40">
+                                    <User size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-amber-600" />
+                                    <input
+                                        type="text"
+                                        value={customerName}
+                                        onChange={(e) => setCustomerName(e.target.value)}
+                                        placeholder="Customer Name *"
+                                        className="w-full h-9 pl-8 pr-2 bg-amber-50 border border-amber-300 rounded-lg text-xs font-semibold outline-none focus:bg-white focus:border-amber-500"
+                                    />
+                                </div>
+                            )}
+
                             <div className="relative flex-1 sm:w-40">
                                 <Smartphone size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                                 <input
                                     type="tel"
                                     value={mobile}
                                     onChange={(e) => setMobile(e.target.value)}
-                                    placeholder="Mobile (Opt)"
-                                    className="w-full h-9 pl-8 pr-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium outline-none focus:bg-white focus:border-slate-400"
+                                    placeholder={paymentMethod === "credit" ? "Mobile *" : "Mobile (Opt)"}
+                                    className={`w-full h-9 pl-8 pr-2 border rounded-lg text-xs font-medium outline-none focus:bg-white focus:border-slate-400 ${
+                                        paymentMethod === "credit"
+                                            ? "bg-amber-50 border-amber-300"
+                                            : "bg-slate-50 border-slate-200"
+                                    }`}
                                 />
                             </div>
                         </div>
