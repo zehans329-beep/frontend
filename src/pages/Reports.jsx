@@ -53,6 +53,54 @@ export default function Reports() {
 
 
     // =====================================================
+    // SELECTED MONTH & YEAR
+    // =====================================================
+
+    const currentDate = new Date();
+
+    const [selectedMonth, setSelectedMonth] =
+        useState(currentDate.getMonth() + 1);
+
+    const [selectedYear, setSelectedYear] =
+        useState(currentDate.getFullYear());
+
+
+    // =====================================================
+    // MONTHS
+    // =====================================================
+
+    const months = [
+        { value: 1, label: "January" },
+        { value: 2, label: "February" },
+        { value: 3, label: "March" },
+        { value: 4, label: "April" },
+        { value: 5, label: "May" },
+        { value: 6, label: "June" },
+        { value: 7, label: "July" },
+        { value: 8, label: "August" },
+        { value: 9, label: "September" },
+        { value: 10, label: "October" },
+        { value: 11, label: "November" },
+        { value: 12, label: "December" },
+    ];
+
+
+    // =====================================================
+    // YEARS
+    // =====================================================
+
+    const years = [];
+
+    for (
+        let year = currentDate.getFullYear();
+        year >= 2020;
+        year--
+    ) {
+        years.push(year);
+    }
+
+
+    // =====================================================
     // DAILY REPORT
     // =====================================================
 
@@ -130,9 +178,9 @@ export default function Reports() {
                     `/reports/daily?date=${selectedDate}`
                 ),
 
-                // Current monthly report
+                // Selected monthly report
                 api.get(
-                    "/reports/monthly"
+                    `/reports/monthly?year=${selectedYear}&month=${selectedMonth}`
                 ),
 
             ]);
@@ -310,15 +358,18 @@ export default function Reports() {
 
 
     // =====================================================
-    // IMPORTANT:
-    // HOOK MUST BE BEFORE ANY CONDITIONAL RETURN
+    // LOAD WHEN DATE / MONTH / YEAR CHANGES
     // =====================================================
 
     useEffect(() => {
 
         loadReports();
 
-    }, [selectedDate]);
+    }, [
+        selectedDate,
+        selectedMonth,
+        selectedYear,
+    ]);
 
 
     // =====================================================
@@ -398,22 +449,17 @@ export default function Reports() {
 
 
         // =================================================
-        // REPORT PERIOD
+        // REPORT PERIOD - SELECTED MONTH & YEAR
         // =================================================
 
-        const now =
-            new Date();
-
         const monthStr =
-            now.toLocaleString(
-                "en-US",
-                {
-                    month: "long",
-                }
-            );
+            months.find(
+                (month) =>
+                    month.value === selectedMonth
+            )?.label || "";
 
         const year =
-            now.getFullYear();
+            selectedYear;
 
 
         let y = 48;
@@ -1147,9 +1193,6 @@ export default function Reports() {
                         gap-8
                     ">
 
-
-                        {/* SALES */}
-
                         <div className="space-y-3">
 
                             <div className="
@@ -1157,17 +1200,13 @@ export default function Reports() {
                                 justify-between
                             ">
 
-                                <span className="
-                                    text-gray-600
-                                ">
+                                <span className="text-gray-600">
                                     Gross Sales
                                 </span>
 
                                 <strong>
                                     Rs.{" "}
-                                    {money(
-                                        daily.grossSales
-                                    )}
+                                    {money(daily.grossSales)}
                                 </strong>
 
                             </div>
@@ -1178,19 +1217,13 @@ export default function Reports() {
                                 justify-between
                             ">
 
-                                <span className="
-                                    text-gray-600
-                                ">
+                                <span className="text-gray-600">
                                     Returns
                                 </span>
 
-                                <strong className="
-                                    text-red-600
-                                ">
+                                <strong className="text-red-600">
                                     - Rs.{" "}
-                                    {money(
-                                        daily.returns
-                                    )}
+                                    {money(daily.returns)}
                                 </strong>
 
                             </div>
@@ -1203,19 +1236,13 @@ export default function Reports() {
                                 justify-between
                             ">
 
-                                <span className="
-                                    font-semibold
-                                ">
+                                <span className="font-semibold">
                                     Net Sales
                                 </span>
 
-                                <strong className="
-                                    text-lg
-                                ">
+                                <strong className="text-lg">
                                     Rs.{" "}
-                                    {money(
-                                        daily.netSales
-                                    )}
+                                    {money(daily.netSales)}
                                 </strong>
 
                             </div>
@@ -1241,71 +1268,43 @@ export default function Reports() {
 
                             <div className="space-y-3">
 
+                                <div className="flex justify-between">
 
-                                {/* CASH */}
-
-                                <div className="
-                                    flex
-                                    justify-between
-                                ">
-
-                                    <span className="
-                                        text-gray-600
-                                    ">
+                                    <span className="text-gray-600">
                                         Cash
                                     </span>
 
                                     <strong>
                                         Rs.{" "}
-                                        {money(
-                                            daily.cash
-                                        )}
+                                        {money(daily.cash)}
                                     </strong>
 
                                 </div>
 
 
-                                {/* CARD */}
+                                <div className="flex justify-between">
 
-                                <div className="
-                                    flex
-                                    justify-between
-                                ">
-
-                                    <span className="
-                                        text-gray-600
-                                    ">
+                                    <span className="text-gray-600">
                                         Card
                                     </span>
 
                                     <strong>
                                         Rs.{" "}
-                                        {money(
-                                            daily.card
-                                        )}
+                                        {money(daily.card)}
                                     </strong>
 
                                 </div>
 
 
-                                {/* CREDIT */}
+                                <div className="flex justify-between">
 
-                                <div className="
-                                    flex
-                                    justify-between
-                                ">
-
-                                    <span className="
-                                        text-gray-600
-                                    ">
+                                    <span className="text-gray-600">
                                         Credit
                                     </span>
 
                                     <strong>
                                         Rs.{" "}
-                                        {money(
-                                            daily.credit
-                                        )}
+                                        {money(daily.credit)}
                                     </strong>
 
                                 </div>
@@ -1319,46 +1318,29 @@ export default function Reports() {
 
                         <div className="space-y-3">
 
+                            <div className="flex justify-between">
 
-                            <div className="
-                                flex
-                                justify-between
-                            ">
-
-                                <span className="
-                                    text-gray-600
-                                ">
+                                <span className="text-gray-600">
                                     Gross Profit
                                 </span>
 
                                 <strong>
                                     Rs.{" "}
-                                    {money(
-                                        daily.grossProfit
-                                    )}
+                                    {money(daily.grossProfit)}
                                 </strong>
 
                             </div>
 
 
-                            <div className="
-                                flex
-                                justify-between
-                            ">
+                            <div className="flex justify-between">
 
-                                <span className="
-                                    text-gray-600
-                                ">
+                                <span className="text-gray-600">
                                     Returned Profit
                                 </span>
 
-                                <strong className="
-                                    text-red-600
-                                ">
+                                <strong className="text-red-600">
                                     - Rs.{" "}
-                                    {money(
-                                        daily.returnedProfit
-                                    )}
+                                    {money(daily.returnedProfit)}
                                 </strong>
 
                             </div>
@@ -1371,19 +1353,13 @@ export default function Reports() {
                                 justify-between
                             ">
 
-                                <span className="
-                                    font-semibold
-                                ">
+                                <span className="font-semibold">
                                     Net Profit
                                 </span>
 
-                                <strong className="
-                                    text-lg
-                                ">
+                                <strong className="text-lg">
                                     Rs.{" "}
-                                    {money(
-                                        daily.netProfit
-                                    )}
+                                    {money(daily.netProfit)}
                                 </strong>
 
                             </div>
@@ -1401,7 +1377,6 @@ export default function Reports() {
                             gap-4
                         ">
 
-
                             <div>
 
                                 <p className="
@@ -1411,9 +1386,7 @@ export default function Reports() {
                                     Bills
                                 </p>
 
-                                <p className="
-                                    font-semibold
-                                ">
+                                <p className="font-semibold">
                                     {daily.salesCount}
                                 </p>
 
@@ -1429,9 +1402,7 @@ export default function Reports() {
                                     Returns
                                 </p>
 
-                                <p className="
-                                    font-semibold
-                                ">
+                                <p className="font-semibold">
                                     {daily.returnsCount}
                                 </p>
 
@@ -1447,9 +1418,7 @@ export default function Reports() {
                                     Items Sold
                                 </p>
 
-                                <p className="
-                                    font-semibold
-                                ">
+                                <p className="font-semibold">
                                     {daily.itemsSold}
                                 </p>
 
@@ -1465,9 +1434,7 @@ export default function Reports() {
                                     Items Returned
                                 </p>
 
-                                <p className="
-                                    font-semibold
-                                ">
+                                <p className="font-semibold">
                                     {daily.itemsReturned}
                                 </p>
 
@@ -1500,6 +1467,8 @@ export default function Reports() {
                     duration-500
                 ">
 
+
+                    {/* HEADER */}
 
                     <div className="
                         bg-slate-50
@@ -1562,6 +1531,139 @@ export default function Reports() {
                     </div>
 
 
+                    {/* =================================================
+                        MONTH & YEAR SELECTORS
+                    ================================================= */}
+
+                    <div className="
+                        px-6
+                        py-4
+                        border-b
+                        border-slate-200
+                        flex
+                        flex-col
+                        sm:flex-row
+                        gap-3
+                    ">
+
+                        {/* MONTH */}
+
+                        <div className="flex-1">
+
+                            <label className="
+                                block
+                                text-xs
+                                font-bold
+                                uppercase
+                                tracking-wider
+                                text-slate-400
+                                mb-2
+                            ">
+                                Month
+                            </label>
+
+                            <select
+                                value={selectedMonth}
+                                onChange={(e) =>
+                                    setSelectedMonth(
+                                        Number(e.target.value)
+                                    )
+                                }
+                                className="
+                                    w-full
+                                    border
+                                    border-slate-200
+                                    bg-white
+                                    rounded-xl
+                                    px-3
+                                    py-2.5
+                                    text-sm
+                                    font-medium
+                                    text-slate-700
+                                    outline-none
+                                    focus:ring-2
+                                    focus:ring-indigo-500
+                                    focus:border-indigo-500
+                                    shadow-sm
+                                "
+                            >
+
+                                {months.map((month) => (
+
+                                    <option
+                                        key={month.value}
+                                        value={month.value}
+                                    >
+                                        {month.label}
+                                    </option>
+
+                                ))}
+
+                            </select>
+
+                        </div>
+
+
+                        {/* YEAR */}
+
+                        <div className="flex-1">
+
+                            <label className="
+                                block
+                                text-xs
+                                font-bold
+                                uppercase
+                                tracking-wider
+                                text-slate-400
+                                mb-2
+                            ">
+                                Year
+                            </label>
+
+                            <select
+                                value={selectedYear}
+                                onChange={(e) =>
+                                    setSelectedYear(
+                                        Number(e.target.value)
+                                    )
+                                }
+                                className="
+                                    w-full
+                                    border
+                                    border-slate-200
+                                    bg-white
+                                    rounded-xl
+                                    px-3
+                                    py-2.5
+                                    text-sm
+                                    font-medium
+                                    text-slate-700
+                                    outline-none
+                                    focus:ring-2
+                                    focus:ring-indigo-500
+                                    focus:border-indigo-500
+                                    shadow-sm
+                                "
+                            >
+
+                                {years.map((year) => (
+
+                                    <option
+                                        key={year}
+                                        value={year}
+                                    >
+                                        {year}
+                                    </option>
+
+                                ))}
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
                     <div className="
                         p-6
                         flex-1
@@ -1575,46 +1677,29 @@ export default function Reports() {
 
                         <div className="space-y-3">
 
+                            <div className="flex justify-between">
 
-                            <div className="
-                                flex
-                                justify-between
-                            ">
-
-                                <span className="
-                                    text-gray-600
-                                ">
+                                <span className="text-gray-600">
                                     Gross Sales
                                 </span>
 
                                 <strong>
                                     Rs.{" "}
-                                    {money(
-                                        monthly.grossSales
-                                    )}
+                                    {money(monthly.grossSales)}
                                 </strong>
 
                             </div>
 
 
-                            <div className="
-                                flex
-                                justify-between
-                            ">
+                            <div className="flex justify-between">
 
-                                <span className="
-                                    text-gray-600
-                                ">
+                                <span className="text-gray-600">
                                     Returns
                                 </span>
 
-                                <strong className="
-                                    text-red-600
-                                ">
+                                <strong className="text-red-600">
                                     - Rs.{" "}
-                                    {money(
-                                        monthly.returns
-                                    )}
+                                    {money(monthly.returns)}
                                 </strong>
 
                             </div>
@@ -1627,19 +1712,13 @@ export default function Reports() {
                                 justify-between
                             ">
 
-                                <span className="
-                                    font-semibold
-                                ">
+                                <span className="font-semibold">
                                     Net Sales
                                 </span>
 
-                                <strong className="
-                                    text-lg
-                                ">
+                                <strong className="text-lg">
                                     Rs.{" "}
-                                    {money(
-                                        monthly.netSales
-                                    )}
+                                    {money(monthly.netSales)}
                                 </strong>
 
                             </div>
@@ -1665,65 +1744,43 @@ export default function Reports() {
 
                             <div className="space-y-3">
 
+                                <div className="flex justify-between">
 
-                                <div className="
-                                    flex
-                                    justify-between
-                                ">
-
-                                    <span className="
-                                        text-gray-600
-                                    ">
+                                    <span className="text-gray-600">
                                         Cash
                                     </span>
 
                                     <strong>
                                         Rs.{" "}
-                                        {money(
-                                            monthly.cash
-                                        )}
+                                        {money(monthly.cash)}
                                     </strong>
 
                                 </div>
 
 
-                                <div className="
-                                    flex
-                                    justify-between
-                                ">
+                                <div className="flex justify-between">
 
-                                    <span className="
-                                        text-gray-600
-                                    ">
+                                    <span className="text-gray-600">
                                         Card
                                     </span>
 
                                     <strong>
                                         Rs.{" "}
-                                        {money(
-                                            monthly.card
-                                        )}
+                                        {money(monthly.card)}
                                     </strong>
 
                                 </div>
 
 
-                                <div className="
-                                    flex
-                                    justify-between
-                                ">
+                                <div className="flex justify-between">
 
-                                    <span className="
-                                        text-gray-600
-                                    ">
+                                    <span className="text-gray-600">
                                         Credit
                                     </span>
 
                                     <strong>
                                         Rs.{" "}
-                                        {money(
-                                            monthly.credit
-                                        )}
+                                        {money(monthly.credit)}
                                     </strong>
 
                                 </div>
@@ -1737,46 +1794,29 @@ export default function Reports() {
 
                         <div className="space-y-3">
 
+                            <div className="flex justify-between">
 
-                            <div className="
-                                flex
-                                justify-between
-                            ">
-
-                                <span className="
-                                    text-gray-600
-                                ">
+                                <span className="text-gray-600">
                                     Gross Profit
                                 </span>
 
                                 <strong>
                                     Rs.{" "}
-                                    {money(
-                                        monthly.grossProfit
-                                    )}
+                                    {money(monthly.grossProfit)}
                                 </strong>
 
                             </div>
 
 
-                            <div className="
-                                flex
-                                justify-between
-                            ">
+                            <div className="flex justify-between">
 
-                                <span className="
-                                    text-gray-600
-                                ">
+                                <span className="text-gray-600">
                                     Returned Profit
                                 </span>
 
-                                <strong className="
-                                    text-red-600
-                                ">
+                                <strong className="text-red-600">
                                     - Rs.{" "}
-                                    {money(
-                                        monthly.returnedProfit
-                                    )}
+                                    {money(monthly.returnedProfit)}
                                 </strong>
 
                             </div>
@@ -1789,19 +1829,13 @@ export default function Reports() {
                                 justify-between
                             ">
 
-                                <span className="
-                                    font-semibold
-                                ">
+                                <span className="font-semibold">
                                     Net Profit
                                 </span>
 
-                                <strong className="
-                                    text-lg
-                                ">
+                                <strong className="text-lg">
                                     Rs.{" "}
-                                    {money(
-                                        monthly.netProfit
-                                    )}
+                                    {money(monthly.netProfit)}
                                 </strong>
 
                             </div>
@@ -1819,7 +1853,6 @@ export default function Reports() {
                             gap-4
                         ">
 
-
                             <div>
 
                                 <p className="
@@ -1829,9 +1862,7 @@ export default function Reports() {
                                     Bills
                                 </p>
 
-                                <p className="
-                                    font-semibold
-                                ">
+                                <p className="font-semibold">
                                     {monthly.salesCount}
                                 </p>
 
@@ -1847,9 +1878,7 @@ export default function Reports() {
                                     Returns
                                 </p>
 
-                                <p className="
-                                    font-semibold
-                                ">
+                                <p className="font-semibold">
                                     {monthly.returnsCount}
                                 </p>
 
@@ -1865,9 +1894,7 @@ export default function Reports() {
                                     Items Sold
                                 </p>
 
-                                <p className="
-                                    font-semibold
-                                ">
+                                <p className="font-semibold">
                                     {monthly.itemsSold}
                                 </p>
 
@@ -1883,9 +1910,7 @@ export default function Reports() {
                                     Items Returned
                                 </p>
 
-                                <p className="
-                                    font-semibold
-                                ">
+                                <p className="font-semibold">
                                     {monthly.itemsReturned}
                                 </p>
 
