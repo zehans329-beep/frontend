@@ -13,6 +13,7 @@ import Accounts from "./pages/Accounts";
 import Suppliers from "./pages/Suppliers";
 import Layout from "./components/Layout";
 import CreditAccounts from "./pages/CreditAccounts";
+import Bills from "./pages/Bills";
 
 function ProtectedRoute({ children }) {
     const token = localStorage.getItem("token");
@@ -49,6 +50,11 @@ export default function App() {
                     element={
                         <CreditAccounts />
                     }
+                />
+
+                <Route
+                    path="/bills"
+                    element={<Bills />}
                 />
 
                 <Route

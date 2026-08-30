@@ -551,25 +551,69 @@ export default function Billing() {
 
                                             {/* QTY Input */}
                                             <div className="w-14 sm:w-16">
-                                                <label className="block text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1 text-center sm:text-left">QTY</label>
+                                                <label className="block text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1 text-center sm:text-left">
+                                                    QTY
+                                                </label>
+
                                                 <input
                                                     type="number"
                                                     min="0"
+                                                    step="0.01"
                                                     max={item.quantity}
                                                     value={item.cartQuantity ?? ""}
                                                     onChange={(e) => {
                                                         const value = e.target.value;
+
+                                                        // Allow empty input while typing
                                                         if (value === "") {
-                                                            setCart((c) => c.map(ci => ci._id === item._id ? { ...ci, cartQuantity: "" } : ci));
+                                                            setCart((c) =>
+                                                                c.map((ci) =>
+                                                                    ci._id === item._id
+                                                                        ? {
+                                                                            ...ci,
+                                                                            cartQuantity: "",
+                                                                        }
+                                                                        : ci
+                                                                )
+                                                            );
                                                             return;
                                                         }
+
                                                         const qty = Number(value);
+
+                                                        // Invalid number
+                                                        if (Number.isNaN(qty)) return;
+
+                                                        // Negative quantity
                                                         if (qty < 0) return;
-                                                        if (qty > Number(item.quantity)) return alert(`Only ${item.quantity} units available`);
-                                                        setCart((c) => c.map(ci => ci._id === item._id ? { ...ci, cartQuantity: qty } : ci));
+
+                                                        // More than available stock
+                                                        if (qty > Number(item.quantity)) {
+                                                            alert(
+                                                                `Only ${item.quantity} units available`
+                                                            );
+                                                            return;
+                                                        }
+
+                                                        setCart((c) =>
+                                                            c.map((ci) =>
+                                                                ci._id === item._id
+                                                                    ? {
+                                                                        ...ci,
+                                                                        cartQuantity: qty,
+                                                                    }
+                                                                    : ci
+                                                            )
+                                                        );
                                                     }}
                                                     onBlur={() => {
-                                                        if (item.cartQuantity === "" || item.cartQuantity == null) changeQuantity(item._id, 1);
+                                                        if (
+                                                            item.cartQuantity === "" ||
+                                                            item.cartQuantity == null ||
+                                                            Number(item.cartQuantity) <= 0
+                                                        ) {
+                                                            changeQuantity(item._id, 1);
+                                                        }
                                                     }}
                                                     className="w-full h-8 bg-white border border-slate-200 rounded-md px-1 text-sm font-bold text-center outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-200 transition-colors"
                                                 />

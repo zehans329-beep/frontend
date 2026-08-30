@@ -12,6 +12,7 @@ import {
     Wallet,
     Menu,
     CreditCard,
+    Receipt,
     X
 } from "lucide-react";
 
@@ -46,17 +47,18 @@ export default function Navbar() {
         { name: "Inventory", path: "/inventory", icon: Boxes },
         { name: "Returns", path: "/returns", icon: RotateCcw },
         { name: "Accounts", path: "/accounts", icon: Wallet },
-        {name: "Credit", path: "/credit-accounts", icon: CreditCard},
+        { name: "Credit", path: "/credit-accounts", icon: CreditCard },
         { name: "Reports", path: "/reports", icon: BarChart3 },
         { name: "Suppliers", path: "/suppliers", icon: Truck },
+        { name: "Bills", path: "/bills", icon: Receipt },
     ];
 
     // =====================================================
     // COMPACT PREMIUM UI RENDER
     // =====================================================
     return (
-        <header className="pos-navbar bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm font-sans h-16 flex items-center relative">
-            <div className="w-full max-w-[1400px] mx-auto px-4 lg:px-8 flex items-center justify-between gap-4">
+        <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm font-sans h-16 flex items-center relative">
+            <div className="w-full max-w-[1500px] mx-auto px-4 lg:px-6 flex items-center justify-between gap-2 xl:gap-4">
 
                 {/* =================================================
                     LEFT: Mobile Toggle & Brand Lockup
@@ -66,38 +68,34 @@ export default function Navbar() {
                     {/* Mobile Hamburger Icon */}
                     <button
                         onClick={toggleMobileMenu}
-                        className="lg:hidden p-1.5 -ml-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
+                        className="lg:hidden p-1.5 -ml-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-slate-200"
                         aria-label="Toggle Menu"
                     >
                         {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
                     </button>
 
-                    {/* Logo */}
-                    <div className="flex items-center gap-3">
-
+                    {/* Logo & Brand Name */}
+                    <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => navigate("/")}>
                         <img
                             src="/seylora-logo.jpg"
                             alt="Seylora IT Solutions"
-                            className="h-10 w-auto object-contain"
+                            className="h-8 sm:h-9 w-auto object-contain rounded-md"
                         />
-
-                        <div className="flex flex-col">
-                            <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-none">
+                        <div className="flex flex-col justify-center">
+                            <h1 className="text-[15px] sm:text-[17px] font-black text-slate-900 tracking-tight leading-none">
                                 Seylora POS
                             </h1>
-
-                            <span className="text-[8px] sm:text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-0.5">
-        Enterprise
-    </span>
+                            <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mt-0.5 leading-none">
+                                Enterprise
+                            </span>
                         </div>
-
                     </div>
                 </div>
 
                 {/* =================================================
                     MIDDLE: Desktop Navigation (Hidden on mobile)
                 ================================================== */}
-                <nav className="hidden lg:flex flex-1 items-center gap-1.5 justify-center select-none px-2">
+                <nav className="hidden lg:flex flex-1 items-center justify-center gap-1 xl:gap-1.5 select-none overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-2">
                     {links.map((link) => {
                         const Icon = link.icon;
 
@@ -107,7 +105,7 @@ export default function Navbar() {
                                 to={link.path}
                                 end={link.path === "/"}
                                 className={({ isActive }) =>
-                                    `flex items-center gap-2 px-3 py-2 rounded-xl whitespace-nowrap text-sm font-bold transition-all active:scale-[0.98] ${
+                                    `flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg whitespace-nowrap text-[13px] font-bold transition-all active:scale-[0.98] ${
                                         isActive
                                             ? "bg-slate-900 text-white shadow-md shadow-slate-900/10"
                                             : "text-slate-500 hover:text-slate-900 hover:bg-slate-100"
@@ -117,7 +115,7 @@ export default function Navbar() {
                                 {({ isActive }) => (
                                     <>
                                         <Icon
-                                            size={16}
+                                            size={15}
                                             strokeWidth={isActive ? 2.5 : 2}
                                             className={isActive ? "text-slate-200" : "text-slate-400"}
                                         />
@@ -134,11 +132,11 @@ export default function Navbar() {
                 ================================================== */}
                 <button
                     onClick={logout}
-                    className="group flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all active:scale-95 shrink-0"
+                    className="hidden sm:flex group items-center gap-2 px-3 py-1.5 rounded-lg text-[13px] font-bold text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-all active:scale-95 shrink-0"
                     title="Sign Out of Workspace"
                 >
-                    <span className="hidden md:block">Sign Out</span>
-                    <LogOut size={18} strokeWidth={2.5} className="text-slate-400 group-hover:text-rose-500 transition-colors" />
+                    <span className="hidden xl:block">Sign Out</span>
+                    <LogOut size={16} strokeWidth={2.5} className="text-slate-400 group-hover:text-rose-500 transition-colors" />
                 </button>
 
             </div>
@@ -147,37 +145,49 @@ export default function Navbar() {
                 MOBILE DROPDOWN MENU
             ================================================== */}
             {isMobileMenuOpen && (
-                <div className="absolute top-16 left-0 right-0 bg-white border-b border-slate-200 shadow-xl lg:hidden flex flex-col p-3 gap-1 z-40 max-h-[calc(100vh-4rem)] overflow-y-auto animate-in slide-in-from-top-2 duration-200">
-                    {links.map((link) => {
-                        const Icon = link.icon;
+                <div className="absolute top-16 left-0 right-0 bg-slate-50/95 backdrop-blur-md border-b border-slate-200 shadow-xl lg:hidden flex flex-col z-40 max-h-[calc(100vh-4rem)] overflow-y-auto animate-in slide-in-from-top-2 duration-200 pb-6 pt-2 px-3">
+                    <div className="flex flex-col gap-1.5 bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+                        {links.map((link) => {
+                            const Icon = link.icon;
 
-                        return (
-                            <NavLink
-                                key={link.path}
-                                to={link.path}
-                                end={link.path === "/"}
-                                onClick={closeMobileMenu}
-                                className={({ isActive }) =>
-                                    `flex items-center gap-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all ${
-                                        isActive
-                                            ? "bg-slate-900 text-white shadow-md"
-                                            : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
-                                    }`
-                                }
-                            >
-                                {({ isActive }) => (
-                                    <>
-                                        <Icon
-                                            size={18}
-                                            strokeWidth={isActive ? 2.5 : 2}
-                                            className={isActive ? "text-slate-200" : "text-slate-400"}
-                                        />
-                                        {link.name}
-                                    </>
-                                )}
-                            </NavLink>
-                        );
-                    })}
+                            return (
+                                <NavLink
+                                    key={link.path}
+                                    to={link.path}
+                                    end={link.path === "/"}
+                                    onClick={closeMobileMenu}
+                                    className={({ isActive }) =>
+                                        `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                                            isActive
+                                                ? "bg-slate-900 text-white shadow-md"
+                                                : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                                        }`
+                                    }
+                                >
+                                    {({ isActive }) => (
+                                        <>
+                                            <Icon
+                                                size={18}
+                                                strokeWidth={isActive ? 2.5 : 2}
+                                                className={isActive ? "text-slate-200" : "text-slate-400"}
+                                            />
+                                            {link.name}
+                                        </>
+                                    )}
+                                </NavLink>
+                            );
+                        })}
+
+                        {/* Mobile Logout Button inside dropdown */}
+                        <div className="h-px bg-slate-100 my-1 mx-2" />
+                        <button
+                            onClick={logout}
+                            className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-rose-600 hover:bg-rose-50 transition-all text-left"
+                        >
+                            <LogOut size={18} strokeWidth={2.5} className="text-rose-500" />
+                            Sign Out
+                        </button>
+                    </div>
                 </div>
             )}
         </header>
