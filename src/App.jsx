@@ -127,7 +127,7 @@ export default function App() {
                 <Route
                     path="credit-accounts"
                     element={
-                        <RoleRoute allowedRoles={["superadmin"]}>
+                        <RoleRoute allowedRoles={["superadmin", "admin"]}>
                             <CreditAccounts />
                         </RoleRoute>
                     }
