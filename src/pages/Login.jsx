@@ -64,7 +64,11 @@ export default function Login() {
                 )
             );
 
-            navigate("/");
+            if (response.data.user.role === "admin") {
+                navigate("/billing");
+            } else {
+                navigate("/");
+            }
 
         } catch (error) {
 

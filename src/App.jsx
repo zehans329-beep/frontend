@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
-
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
@@ -15,6 +14,10 @@ import Layout from "./components/Layout";
 import CreditAccounts from "./pages/CreditAccounts";
 import Bills from "./pages/Bills";
 
+
+// =====================================================
+// PROTECTED ROUTE
+// =====================================================
 function ProtectedRoute({ children }) {
     const token = localStorage.getItem("token");
 
@@ -25,17 +28,58 @@ function ProtectedRoute({ children }) {
     return children;
 }
 
+
+// =====================================================
+// ROLE BASED ROUTE
+// =====================================================
+function RoleRoute({ allowedRoles, children }) {
+    const token = localStorage.getItem("token");
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+
+    // No login
+    if (!token) {
+        return <Navigate to="/login" replace />;
+    }
+
+    // User data missing
+    if (!user) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+
+        return <Navigate to="/login" replace />;
+    }
+
+    // Check role
+    if (!allowedRoles.includes(user.role)) {
+        // Admin users go to Billing
+        if (user.role === "admin") {
+            return <Navigate to="/billing" replace />;
+        }
+
+        // Super admin / unknown role
+        return <Navigate to="/" replace />;
+    }
+
+    return children;
+}
+
+
 export default function App() {
     return (
         <Routes>
 
-            {/* Login */}
+            {/* =================================================
+                LOGIN
+            ================================================= */}
             <Route
                 path="/login"
                 element={<Login />}
             />
 
-            {/* Protected POS */}
+
+            {/* =================================================
+                PROTECTED POS
+            ================================================= */}
             <Route
                 path="/"
                 element={
@@ -45,66 +89,131 @@ export default function App() {
                 }
             >
 
-                <Route
-                    path="/credit-accounts"
-                    element={
-                        <CreditAccounts />
-                    }
-                />
+                {/* =================================================
+                    SUPER ADMIN ONLY
+                ================================================= */}
 
-                <Route
-                    path="/bills"
-                    element={<Bills />}
-                />
-
+                {/* Dashboard */}
                 <Route
                     index
-                    element={<Dashboard />}
-                />
-
-                <Route
-                    path="/returns"
                     element={
-                        <Returns />
+                        <RoleRoute allowedRoles={["superadmin"]}>
+                            <Dashboard />
+                        </RoleRoute>
                     }
                 />
-                <Route
-                    path="/accounts"
-                    element={<Accounts />}
-                />
 
+                {/* Products */}
                 <Route
                     path="products"
-                    element={<Products />}
+                    element={
+                        <RoleRoute allowedRoles={["superadmin"]}>
+                            <Products />
+                        </RoleRoute>
+                    }
                 />
 
+                {/* Accounts */}
                 <Route
-                    path="billing"
-                    element={<Billing />}
+                    path="accounts"
+                    element={
+                        <RoleRoute allowedRoles={["superadmin"]}>
+                            <Accounts />
+                        </RoleRoute>
+                    }
                 />
 
+                {/* Credit Accounts */}
                 <Route
-                    path="inventory"
-                    element={<Inventory />}
+                    path="credit-accounts"
+                    element={
+                        <RoleRoute allowedRoles={["superadmin"]}>
+                            <CreditAccounts />
+                        </RoleRoute>
+                    }
                 />
 
+                {/* Reports */}
                 <Route
                     path="reports"
-                    element={<Reports />}
+                    element={
+                        <RoleRoute allowedRoles={["superadmin"]}>
+                            <Reports />
+                        </RoleRoute>
+                    }
                 />
 
+                {/* Suppliers */}
+                <Route
+                    path="suppliers"
+                    element={
+                        <RoleRoute allowedRoles={["superadmin"]}>
+                            <Suppliers />
+                        </RoleRoute>
+                    }
+                />
+
+                {/* Barcode Print */}
                 <Route
                     path="barcode-print"
-                    element={<BarcodePrint />}
+                    element={
+                        <RoleRoute allowedRoles={["superadmin"]}>
+                            <BarcodePrint />
+                        </RoleRoute>
+                    }
                 />
+
+
+                {/* =================================================
+                    SUPER ADMIN + ADMIN
+                ================================================= */}
+
+                {/* Billing */}
                 <Route
-                    path="/suppliers"
-                    element={<Suppliers />}
+                    path="billing"
+                    element={
+                        <RoleRoute allowedRoles={["superadmin", "admin"]}>
+                            <Billing />
+                        </RoleRoute>
+                    }
+                />
+
+                {/* Inventory */}
+                <Route
+                    path="inventory"
+                    element={
+                        <RoleRoute allowedRoles={["superadmin", "admin"]}>
+                            <Inventory />
+                        </RoleRoute>
+                    }
+                />
+
+                {/* Returns */}
+                <Route
+                    path="returns"
+                    element={
+                        <RoleRoute allowedRoles={["superadmin", "admin"]}>
+                            <Returns />
+                        </RoleRoute>
+                    }
+                />
+
+                {/* Bills */}
+                <Route
+                    path="bills"
+                    element={
+                        <RoleRoute allowedRoles={["superadmin", "admin"]}>
+                            <Bills />
+                        </RoleRoute>
+                    }
                 />
 
             </Route>
 
-            {/* Unknown page */}
+
+            {/* =================================================
+                UNKNOWN PAGE
+            ================================================= */}
             <Route
                 path="*"
                 element={

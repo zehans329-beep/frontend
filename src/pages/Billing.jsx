@@ -123,7 +123,7 @@ export default function Billing() {
                 ...currentCart,
                 {
                     ...product,
-                    cartQuantity: 1,
+                    cartQuantity: 0.001,
                     discount: 0,
                 },
             ];
