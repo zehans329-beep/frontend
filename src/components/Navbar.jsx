@@ -96,7 +96,7 @@ export default function Navbar() {
             name: "Credit",
             path: "/credit-accounts",
             icon: CreditCard,
-            roles: ["superadmin"]
+            roles: ["superadmin", "admin"]
         },
         {
             name: "Reports",
