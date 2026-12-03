@@ -332,7 +332,7 @@ export default function Bills() {
                             {/* COMPANY HEADER */}
                             <div className="text-center pb-6 border-b-2 border-dashed border-slate-200">
                                 <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                                    Zeem POS
+                                    Zehans POS
                                 </h1>
                                 <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mt-1.5">
                                     Customer Copy
